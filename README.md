@@ -8,7 +8,15 @@ An interactive historical observatory for the S&P 500 and Nasdaq Composite. Expl
 
 Use a current browser with DecompressionStream. From the repository root, run `python -m http.server 8000 --directory public` and visit http://localhost:8000. Run `node test.mjs` with Node 22.12 or newer to verify the archived results and model eligibility checks.
 
-Deploy from a machine authenticated to a Cloudflare Workers Free account with `npx wrangler@4 deploy`. The included wrangler.jsonc serves public/ as static assets on workers.dev. No build, server script, database, paid AI binding, custom domain, scheduled job or project secret is required. Keep the free plan, avoid paid add-ons and review [static asset pricing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) if service terms change. For updates repeat the deployment after pulling main.
+Deploy from a machine authenticated to a Cloudflare Workers Free account with `npx wrangler@4 deploy`. The included wrangler.jsonc serves public/ as static assets on workers.dev. No build, server script, database, paid AI binding, custom domain, scheduled job or project secret is required. Keep the free plan, avoid paid add-ons and review [static asset pricing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) if service terms change. For automatic deployment, use the GitHub Actions workflow below.
+
+### GitHub to Cloudflare
+
+1. Use a Cloudflare Workers Free account with a workers.dev subdomain enabled. Create an [Edit Cloudflare Workers token](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/) scoped to the intended account.
+2. Save CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as [repository Actions secrets](https://github.com/amiddlebrook/MarketSpace/settings/secrets/actions). Never commit a token.
+3. Run [Test and deploy MarketSpace](https://github.com/amiddlebrook/MarketSpace/actions/workflows/deploy.yml) on main. Its summary shows the verified workers.dev URL and commit, or an explicit no-deployment message when credentials are absent. No second Cloudflare Git integration is needed.
+
+The workflow also runs after pushes to main and successful manual forward updates. It tests the current main revision using Node, Python and Chrome at 390 and 1440 pixels. Only the tested revision is published. Production runs are serialized. The public-repository check skips private repositories to avoid metered private runner minutes. Keep the repository public and use standard GitHub-hosted runners. The missing-credentials path skips publishing and reports a warning. A green check alone does not establish that a site is live.
 
 ## Try the study
 
@@ -44,8 +52,15 @@ python -B refresh.py
 node test.mjs
 ```
 
-Publish the updated ledger before the prior close of any counted return and redeploy the static assets. A local run requires committing public/forward.json. The manual workflow commits that file without deploying Cloudflare. Repeat to settle published outcomes and record subsequent dates. No scheduled refresh or SEC requests are enabled.
+Publish the updated ledger before the prior close of any counted return and redeploy the static assets. A local run requires committing public/forward.json. The manual workflow commits the file and its successful completion triggers the deployment workflow. Repeat to settle published outcomes and record subsequent dates. No scheduled refresh or SEC requests are enabled.
 
 The script checks the calculated conditions against December 8–18, 2026, then precomputes future XNYS closes over roughly two weeks. Conditions use Swiss Ephemeris Moshier positions at the scheduled close. The two top-ten baskets retain their 2026 members. Cycle positions advance by exchange sessions since the archive. Keep the calendar current and check unexpected exchange closures before interpreting results.
 
 Calls are hypothetical up-day tests for every active condition, cycle position and their intersections. The recorded timestamp must precede the prior close. Check the Git commit timestamp independently before treating a result as prospective. Choosing a winner after seeing outcomes is still exploratory. Pick a primary rule and evaluation horizon in advance. The hit rate counts strictly positive returns among called sessions and tracks the all-session base rate separately. No-call sessions are excluded from hits. Only direction and 1% movement flags are saved from FRED SP500 and NASDAQCOM. Missing prices stay pending. Previously scored results remain unchanged. CPI, jobs and Fed dates use published archive links and may lag or be incomplete. Event subsets can change. No live corporate filing data is fetched.
+
+
+## Further cycle experiments
+
+In Symbol Lab, the inner path follows 1 → 4 → 2 → 8 → 5 → 7 → 1, and the triangle follows 9 → 3 → 6 → 9. One trading session advances one edge. These are six- and three-session periodic tests. Relabeling nodes would preserve the statistics. The separate octave covers twelve trading sessions with step sizes 2, 2, 1, 2, 2, 2, 1. The golden phase is the fractional part of the zero-based trading index divided by φ, grouped into eight equal sectors. Each position can be selected alone or intersected with the astrological condition in Forward test.
+
+Fibonacci and rounded powers of φ define two historical lag lists. For each eligible endpoint, compare the return direction with that many sessions earlier. The earlier date may precede the selected window but must be in the archive. Flat reference days are excluded. Expected agreement is the product of the two up frequencies plus the product of the two down frequencies. Reported gaps are observed agreement minus expected agreement in percentage points. The overlapping pairs and multiple hypotheses make this exploratory. These are experimental mappings, not established financial implications of the traditions.

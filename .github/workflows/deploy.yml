@@ -1,0 +1,85 @@
+name: Test and deploy MarketSpace
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Refresh forward test"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: marketspace-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      revision: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node test.mjs && python3 -B test_refresh.py
+      - run: |
+          npm install --no-save --no-package-lock playwright-core@1.53.2
+          python3 -m http.server 8010 --bind 127.0.0.1 --directory public &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused --fail --silent http://127.0.0.1:8010/ >/dev/null
+          node browser-test.mjs
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - id: access
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -z "$CF_TOKEN" || -z "$CF_ACCOUNT" ]]; then
+            echo "::warning::Cloudflare deployment paused. Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in Actions secrets."
+            echo "Tests passed. **No deployment** — Cloudflare credentials missing." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - if: steps.access.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.verify.outputs.revision }}
+          persist-credentials: false
+      - if: steps.access.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: steps.access.outputs.ready == 'true'
+        name: Publish static assets and verify revision
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+          NO_COLOR: '1'
+        run: |
+          set -eo pipefail
+          git rev-parse HEAD > public/revision.txt
+          npx --yes wrangler@4 deploy 2>&1 | tee "$RUNNER_TEMP/publish.log"
+          url=$(grep -Eo 'https://marketspace\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/publish.log" | tail -1)
+          for i in {1..10}; do
+            if curl -fsS --max-time 10 "$url/revision.txt?build=$GITHUB_RUN_ID-$i" | cmp -s - public/revision.txt; then
+              echo "Verified [$url]($url) at $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "::error::Could not verify the published revision"
+          exit 1

@@ -45,3 +45,17 @@ assert.equal(result.pending.length,1)
 assert.equal(result.all.rate,50)
 assert.equal(score(fake,'m','Full Moon','CPI').all.n,1)
 console.log('Cycle mapping and forward scoring passed.')
+import {fib,golden,lagStudy,positionKey} from './public/symbols.js'
+assert.deepEqual(fib.slice(0,6),[2,3,5,8,13,21])
+assert.deepEqual(golden.slice(0,5),[3,4,7,11,18])
+assert.equal(lagStudy([0,1,2,3],[1,-1,1,-1],[2])[0].hit,100)
+assert.equal(lagStudy([0,1,2,3],[1,-1,1,-1],[2])[0].base,50)
+assert.deepEqual(maps[3].order,[1,4,2,8,5,7])
+assert.deepEqual(maps[4].order,[9,3,6])
+assert.deepEqual(splitCycles(ids.slice(0,12),r,7,maps[5].position).map(a=>a.count),[2,2,1,2,2,2,1])
+for(const map of maps){
+ const counts=splitCycles(ids,r,map.names.length,map.position)
+ assert.equal(counts.reduce((sum,a)=>sum+a.count,0),12604)
+ assert.ok(positionKey(map,0).endsWith('-0'))
+}
+console.log('Enneagram paths, octave, golden phase and directional lag tests passed.')

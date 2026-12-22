@@ -1,4 +1,4 @@
-import {maps,diagram,splitCycles} from './symbols.js'
+import {maps,diagram,splitCycles,lagStudy,fib,golden,positionKey} from './symbols.js'
 import {score} from './forward.js'
 import {study} from './engine.js'
 import {setup} from './agents.js'
@@ -152,7 +152,12 @@ function renderLab(){
  renderForward()
  const map=maps[$('system').selectedIndex],mode=$('intersect').selectedIndex
  const subsetIds=ids.filter(i=>(!(mode&1)||flags[key].has(i))&&(!(mode&2)||isEvent(i)))
- const rows=splitCycles(subsetIds,r,map.names.length),focus=rows[nodeIndex]
+ const rows=splitCycles(subsetIds,r,map.names.length,map.position),focus=rows[nodeIndex]
+ $('mapping').textContent=map.note||'One position per trading session, starting December 20, 1976.'
+ const isGolden=$('lags').selectedIndex===1
+ const pairs=lagStudy(subsetIds,r,isGolden?golden:fib).filter(row=>row.n)
+ $('lagDetail').textContent=(isGolden?'Rounded powers of φ from φ². ':'Successive Fibonacci numbers from 2. ')+'Compare each selected day with an earlier trading day inside the archive, even outside this window. Expected agreement uses the two samples’ direction frequencies assuming independence. Flat prior days are skipped. Fewer than 20 pairs per half hides its gap.'
+ $('lagRows').innerHTML=pairs.map(a=>'<tr><td>'+a.lag+' sessions</td><td>'+a.n+'</td><td>'+rate(a.hit)+'</td><td>'+rate(a.base)+'</td>'+[a.early,a.late].map(b=>'<td class="'+(b.n>=20?color(b.gap):'')+'">'+(b.n>=20?gap(b.gap):'Sparse')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="6">No eligible pairs.</td></tr>'
  $('wheel').innerHTML=diagram(map,nodeIndex)
  $('symbolContext').textContent=[$('market').value,epoch+' through '+$('end').value,mode&1?key:'',mode&2?layer:'',subsetIds.length+' sessions',map.names.length+' positions'].filter(Boolean).join(' · ')
  $('focusName').textContent=map.name+' · '+map.names[nodeIndex]
@@ -161,7 +166,7 @@ function renderLab(){
  $('cycles').innerHTML=rows.map((row,i)=>'<tr class="'+(i===nodeIndex?'selected':'')+'"><td><button data-node="'+i+'">'+map.names[i]+'</button></td><td>'+row.count+'</td><td>'+rate(row.up)+'</td><td class="'+color(row.early.gap)+'">'+gap(row.early.gap)+'</td><td class="'+color(row.late.gap)+'">'+gap(row.late.gap)+'</td><td>'+row.verdict+'</td></tr>').join('')
 }
 $('system').onchange=()=>{nodeIndex=0;renderLab()}
-$('intersect').onchange=renderLab
+$('lags').onchange=$('intersect').onchange=renderLab
 $('cycles').onclick=$('wheel').onclick=e=>{
  const target=e.target.closest('[data-node]')
  if(target){nodeIndex=Number(target.dataset.node);renderLab()}
@@ -175,7 +180,7 @@ $('wheel').onkeydown=e=>{
 function renderForward(){
  const market=$('market').value
  const map=maps[$('system').selectedIndex],target=$('target').selectedIndex
- const symbol='cycle-'+map.names.length+'-'+nodeIndex
+ const symbol=positionKey(map,nodeIndex)
  const selected=target===0?[key]:target===1?[symbol]:[key,symbol]
  $('forwardTitle').textContent=market+' · '+selected.map(k=>k===symbol?map.name+' / '+map.names[nodeIndex]:k).join(' + ')
  if(!ledger)return

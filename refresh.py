@@ -96,6 +96,13 @@ def settle(rows, market, values, now):
             row['results'][market] = {'up': after > before, 'large': abs(after / before - 1) >= .01-1e-12}
 
 
+def cycle_tags(index):
+    octave = [0,0,1,1,2,3,3,4,4,5,5,6][index % 12]
+    phase = int((index / ((1+math.sqrt(5))/2) % 1)*8)
+    return [f'cycle-{n}-{index%n}' for n in (7,9,10)] + [
+        f'inner-{index%6}', f'triad-{index%3}', f'octave-{octave}', f'phi-{phase}']
+
+
 def main():
     import exchange_calendars as ec
     archive = json.loads(gzip.decompress((PUBLIC/'archive.bin').read_bytes()))
@@ -125,7 +132,7 @@ def main():
         if prior <= now or day in known or day <= '2026-12-18':
             continue
         index = len(archive['dates']) + len(cal.sessions_in_range('2026-12-21',day)) - 1
-        positions = [f'cycle-{n}-{index%n}' for n in (7,9,10)]
+        positions = cycle_tags(index)
         rows.append({'date':day,'issued':now.isoformat(),'prior':prior.isoformat(),'close':close.isoformat(),
                      'active':conditions(prior,close,archive['g'])+positions,'events':[],'results':{}})
     rows.sort(key=lambda row:row['date'])

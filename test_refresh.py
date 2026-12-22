@@ -15,3 +15,6 @@ assert row['results']['m'] == dict(up=True,large=True)
 settle([row],'m',{'2027-01-07':100,'2027-01-08':98},now)
 assert row['results']['m']['up']
 print('Release parsing, pending data and immutable settlement passed.')
+from refresh import cycle_tags
+assert cycle_tags(0)[-4:] == ['inner-0','triad-0','octave-0','phi-0']
+assert cycle_tags(4)[-4:] == ['inner-4','triad-1','octave-2','phi-3']

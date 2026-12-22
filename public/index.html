@@ -36,12 +36,15 @@
 <button id="import">+ Import local events</button></article>
 <article id="symbols">
 <small>03 &nbsp; / &nbsp; EXPERIMENTAL CYCLES</small>
-<div class="flex"><h2>Symbol Lab</h2><select id="system" aria-label="Symbol system"><option>Enneagram</option><option>Tree of Life</option><option>Seven chakras</option></select>
+<div class="flex"><h2>Symbol Lab</h2><select id="system" aria-label="Symbol system"><option>Enneagram</option><option>Tree of Life</option><option>Seven chakras</option><option>Law of Seven · inner path</option><option>Law of Three · triangle</option><option>Law of Seven · octave</option><option>Golden ratio · phase</option></select>
 <select id="intersect" aria-label="Cycle comparison"><option>All sessions</option><option>Astrology active</option><option>Overlay events</option><option>Both active</option></select></div>
 <p id="symbolContext"></p>
 <div class="lab"><div id="wheel"></div><div><h3 id="focusName"></h3><p id="readout"></p>
 <div class="scroll"><table><thead><tr><th>Position</th><th>Days</th><th>Up rate</th><th>Early gap</th><th>Late gap</th><th>Direction</th></tr></thead><tbody id="cycles"></tbody></table></div></div></div>
-<details><summary>How dates map to symbols</summary><p>December 20, 1976, the first return date, is position 1. Each trading session advances one position, wrapping after 9, 10 or 7. Changing the window or applying a filter never resets the count. This experimental convention tests periodicity. The names and diagrams are visual references. No traditional market meaning is assumed.</p>
+<p id="mapping"></p>
+<div class="flex"><h3>Does direction repeat?</h3><select id="lags" aria-label="Lag sequence"><option>Fibonacci intervals</option><option>Golden ratio powers</option></select></div>
+<p id="lagDetail"></p><div class="scroll list"><table><thead><tr><th>Lag</th><th>Pairs</th><th>Same direction</th><th>Expected</th><th>Early gap</th><th>Late gap</th></tr></thead><tbody id="lagRows"></tbody></table></div>
+<details><summary>How dates map to symbols</summary><p>December 20, 1976, the first return date, is position 1. The original three maps advance one position per trading session, wrapping after 9, 10 or 7. Additional maps use the convention displayed above. Changing the window or applying a filter never resets the count. This experimental convention tests periodicity. The names and diagrams are visual references. No traditional market meaning is assumed.</p>
 <p>Gaps compare mean daily returns at one position with the other positions in the same half of the selected sample. Fewer than ten observations at the position in either half is sparse. A repeated sign can occur by chance, especially across many tests. Both halves are historical.</p></details></article>
 <article id="forward"><small>04 &nbsp; / &nbsp; AFTER DECEMBER 18, 2026</small>
 <div class="flex"><h2>Forward test</h2><select id="target" aria-label="Forward hypothesis"><option>Astrological condition</option><option>Symbol position</option><option>Both active</option></select><select id="release" aria-label="Forward macro filter"><option value="All">All sessions</option><option>CPI</option><option>Jobs</option><option>Fed</option></select></div>
