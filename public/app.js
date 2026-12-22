@@ -1,3 +1,4 @@
+import {feature} from './feature.js'
 import {maps,diagram,splitCycles,lagStudy,fib,golden,positionKey} from './symbols.js'
 import {score} from './forward.js'
 import {study} from './engine.js'
@@ -31,8 +32,8 @@ function render(){
  $('gain').innerHTML='<b class="'+color(base.gain)+'">'+(ids.length?pct(base.gain):'—')+'</b> <span>'+(ids.length?dates[ids[0]]+' — '+dates[ids.at(-1)]:'No covered sessions')+'</span>'
  $('label').textContent='▥  '+key
  $('count').textContent=marked.length+' event days ↘'
- $('stats').innerHTML='<div class="ring" style="--v:'+(on.up||0)+'%">'+rate(on.up)+'<span>Up sessions</span></div>'+
- stat(only?'Active event days':'Active days',on.n+' / '+group.length)+stat('Exposure',rate(on.n/group.length*100))+stat('Mean daily return',pct(on.mean))+stat('Compounded on active days',on.n?pct(on.gain):'—')+stat('Active − inactive',gap(delta))+
+ $('finding').textContent=on.n&&off.n?'The index rose on '+rate(on.up)+' of '+on.n+' matching '+(only?'event ':'')+'days, compared with '+rate(off.up)+' of '+off.n+' other days.':'Choose a longer period to compare active and inactive days.'
+ $('stats').innerHTML=stat(only?'Active event days':'Active days',on.n+' / '+group.length)+stat('Exposure',rate(on.n/group.length*100))+stat('Mean daily return',pct(on.mean))+stat('Compounded on active days',on.n?pct(on.gain):'—')+stat('Active − inactive',gap(delta))+
  (Math.min(on.n,off.n)<10?'<small>LIMITED SAMPLE</small>':'')
  const context=$('market').value+' · '+epoch+' through '+end+' · '+(only?layer:'All sessions')+' · '+key
  $('context').textContent=context+'. Each window shows the mean return gap and active count. Annual baskets start in 2002.'
@@ -67,40 +68,73 @@ function table(){
  $('ranks').innerHTML=rankings.slice(0,limit).map(a=>'<tr><td><button>'+a.key+'</button></td><td>'+a.on.n+'</td><td>'+rate(a.on.up)+'</td><td>'+pct(a.on.mean)+'</td><td class="'+color(a.gap)+'">'+gap(a.gap)+'</td><td>'+a.parts.map(v=>'<em title="'+gap(v)+'" class="'+color(v)+'"></em>').join('')+'</td></tr>').join('')||'<tr><td colspan="6">No active/inactive pair. Widen the period.</td></tr>'
  $('more').hidden=rankings.length<=limit
 }
-const canvas=$('chart'),tip=$('tip')
+const canvas=$('chart'),tip=$('tip'),cursor=$('cursor')
+let selectedDay=null
 function draw(){
  const w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio,c=canvas.getContext('2d')
  canvas.width=w*d;canvas.height=h*d;c.scale(d,d);tip.hidden=true
+ cursor.max=Math.max(0,ids.length-1);cursor.disabled=!ids.length
+ $('comparison').hidden=!$('previous').checked
+ $('comparison').textContent='An equal number of earlier sessions is unavailable.'
+ $('reading').textContent='No sessions in this period.'
+ canvas.onpointermove=canvas.onclick=cursor.oninput=null
  if(!ids.length||!w)return
- let balance=100
- const values=[0,...ids.map(i=>(balance*=1+r[i]/100)-100)]
- const lo=Math.min(...values),hi=Math.max(...values),dx=(w-62)/ids.length
- const x=j=>4+j*dx,y=v=>12+(hi-v)/(hi-lo||1)*(h-57)
- c.fillStyle='#e8b36024'
- ids.forEach((i,j)=>{if(flags[key].has(i))c.fillRect(x(j),5,dx,h-43)})
- c.font='11px Arial';c.fillStyle='#a6afc5';c.strokeStyle='#ffffff19'
+ function growth(start){
+  let balance=100
+  return [0,...ids.map((_,j)=>(balance*=1+r[start+j]/100)-100)]
+ }
+ const start=ids[0]-ids.length
+ const prior=$('previous').checked&&start>=0?growth(start):[]
+ if(prior.length)$('comparison').textContent='Dashed line · '+dates[start]+' – '+dates[ids[0]-1]+'   /   '+pct(prior.at(-1))+' across '+ids.length+' sessions'
+ const values=growth(ids[0])
+ const lo=Math.min(...values,...prior),hi=Math.max(...values,...prior),dx=(w-72)/ids.length
+ const x=j=>4+j*dx,y=v=>15+(hi-v)/(hi-lo||1)*(h-62)
+ c.fillStyle='#dbb67e28'
+ if($('bands').checked)ids.forEach((i,j)=>{if(flags[key].has(i))c.fillRect(x(j),5,dx,h-43)})
+ c.font='13px Arial';c.fillStyle='#b4bec9';c.strokeStyle='#ffffff1b'
  for(let j=0;j<5;j++){
   const v=lo+(hi-lo)*j/4
-  c.beginPath();c.moveTo(0,y(v));c.lineTo(w-55,y(v));c.stroke();c.fillText(v.toFixed(hi-lo>50?0:1)+'%',w-51,y(v)+4)
+  c.beginPath();c.moveTo(0,y(v));c.lineTo(w-63,y(v));c.stroke();c.fillText(v.toFixed(hi-lo>50?0:1)+'%',w-59,y(v)+4)
  }
- const ticks=Math.min(ids.length,w<480?4:7)
+ const ticks=Math.min(ids.length,w<480?3:7)
  for(let j=0;j<ticks;j++){
   const k=Math.round((ids.length-1)*j/Math.max(1,ticks-1))
   c.textAlign=j===0?'left':j===ticks-1?'right':'center'
   c.fillText(dates[ids[k]].slice(ids.length<220?5:0,ids.length<220?10:7),x(k),h-5)
  }
- const fade=c.createLinearGradient(0,0,0,h);fade.addColorStop(0,'#5be3bb52');fade.addColorStop(1,'#5be3bb00')
- c.beginPath();values.forEach((v,j)=>c.lineTo(x(j),y(v)));c.strokeStyle='#66dfbe';c.lineWidth=1.65;c.stroke()
- c.lineTo(x(ids.length),h-39);c.lineTo(4,h-39);c.fillStyle=fade;c.fill()
- c.fillStyle='#ba9fff'
- ids.forEach((i,j)=>{if(isEvent(i)){c.beginPath();c.arc(x(j+1),y(values[j+1]),ids.length>800?2:3.6,0,Math.PI*2);c.fill()}})
- canvas.onpointermove=canvas.onclick=e=>{
-  const j=Math.min(ids.length-1,Math.max(0,Math.round((e.offsetX-4)/dx)-1)),i=ids[j]
-  tip.hidden=false;tip.style.left=e.offsetX>w/2?'0':'auto';tip.style.right=e.offsetX>w/2?'auto':'0'
-  tip.textContent=dates[i]+'   '+pct(r[i])+'\nPeriod '+pct(values[j+1])+'\n'+key+' · '+(flags[key].has(i)?'Active':'Inactive')+'\n'+labels(i)
+ if(prior.length){
+  c.beginPath();prior.forEach((v,j)=>c.lineTo(x(j),y(v)));c.strokeStyle='#d4dbe4';c.lineWidth=1.6;c.setLineDash([5,5]);c.stroke();c.setLineDash([])
  }
+ const fade=c.createLinearGradient(0,0,0,h);fade.addColorStop(0,'#8cd1c347');fade.addColorStop(1,'#8cd1c300')
+ c.beginPath();values.forEach((v,j)=>c.lineTo(x(j),y(v)));c.strokeStyle='#96d8c9';c.lineWidth=2;c.stroke()
+ c.lineTo(x(ids.length),h-39);c.lineTo(4,h-39);c.fillStyle=fade;c.fill()
+ c.fillStyle='#acc6fb'
+ if($('dots').checked)ids.forEach((i,j)=>{if(isEvent(i)){c.beginPath();c.arc(x(j+1),y(values[j+1]),ids.length>800?1.8:3.6,0,Math.PI*2);c.fill()}})
+ $('label').hidden=!$('bands').checked
+ document.querySelector('.legend span:last-child').hidden=!$('dots').checked
+ const inspect=(j,hover=false)=>{
+  const i=ids[j]
+  if(i===undefined)return
+  const message=dates[i]+'   '+pct(r[i])+'   ·   Period '+pct(values[j+1])+(prior.length?'   ·   Prior '+pct(prior[j+1]):'')
+  const detail=key+' · '+(flags[key].has(i)?'Active':'Inactive')+(labels(i)?'   /   '+labels(i):'')
+  if(hover){
+   tip.hidden=false;tip.style.left=x(j+1)>w/2?'0':'auto';tip.style.right=x(j+1)>w/2?'auto':'0'
+   tip.textContent=message+'\n'+detail
+   return
+  }
+  selectedDay=dates[i];cursor.value=j;cursor.setAttribute('aria-valuetext',message+' '+detail)
+  $('reading').textContent=message+'\n'+detail
+  canvas.parentElement.style.setProperty('--marker',x(j+1)+'px')
+ }
+ const locate=e=>Math.min(ids.length-1,Math.max(0,Math.round((e.offsetX-4)/dx)-1))
+ canvas.onpointermove=e=>inspect(locate(e),true)
+ canvas.onclick=e=>{tip.hidden=true;inspect(locate(e))}
  canvas.onpointerleave=()=>tip.hidden=true
+ cursor.oninput=()=>inspect(+cursor.value)
+ const pos=ids.indexOf(dates.indexOf(selectedDay))
+ inspect(pos<0?ids.length-1:pos)
 }
+for(const id of ['dots','bands','previous'])$(id).onchange=draw
 function setEpoch(e){epoch=e;render()}
 $('epochs').onclick=e=>{if(e.target.matches('button'))setEpoch(e.target.textContent)}
 $('strips').onclick=e=>{const b=e.target.closest('button');if(b){setEpoch(b.dataset.period);location.hash='home'}}
@@ -111,7 +145,11 @@ for(const id of ['market','condition','filter','scope','end'])$(id).onchange=()=
  if(!$('end').value||!$('end').validity.valid)$('end').value='2026-12-18'
  render()
 }
-$('tariff').onclick=()=>{
+$('tariff').onclick=()=>replay('2025-04-09')
+function replay(date){
+ selectedDay=date
+ $('bands').checked=$('dots').checked=true
+ $('previous').checked=false
  $('market').selectedIndex=0;$('condition').value='Venus trine Mars';$('end').value='2025-04-11';$('filter').value='Tariff window';$('scope').selectedIndex=0;setEpoch('30D');location.hash='home'
 }
 $('download').onclick=()=>{
@@ -142,10 +180,11 @@ $('file').onchange=async e=>{
 }
 let ledger=null,nodeIndex=0
 function nav(){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===(location.hash||'#home')))}
+feature(data,replay)
 window.onhashchange=nav;nav()
 $('loading').hidden=true;$('desk').hidden=false;render()
 new ResizeObserver(draw).observe(canvas)
-if(['#patterns','#events','#symbols','#forward'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()
+if(['#home','#patterns','#events','#symbols','#forward'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()
 setup(()=>summary)
 
 function renderLab(){
