@@ -245,3 +245,16 @@ html[data-art=soft] #skyArt{opacity:.36}
  #mapRange button{padding:5px 1px;font-size:13px}
  #mapRange button:first-child{font-size:12px;line-height:1.15}
 }
+.studyTabs,#forecastMonths{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:18px 0}
+.studyTabs button{font-size:16px}
+.studyTabs [aria-pressed=true],#forecastMonths [aria-pressed=true]{border-color:var(--gold);background:#28251f;color:var(--gold)}
+#forecastMonths{grid-template-columns:repeat(6,1fr)}
+#forecastMonths button{padding:10px 1px}
+#forecastMonths b,#forecastMonths small{display:block}
+#forecastMonths b{font-size:21px}
+#forecastMonths small{font-size:13px;color:var(--dim)}
+#monthlyReport label{display:block;margin:22px 0 6px}
+#monthPick{display:block;margin-top:8px;width:min(100%,480px)}
+.futureDates{color:var(--gold)}
+#monthlyReport p,#monthly>p{max-width:65ch}
+@media(max-width:650px){#forecastMonths{grid-template-columns:repeat(4,1fr)}.studyTabs button{font-size:14px;padding:9px 4px}}

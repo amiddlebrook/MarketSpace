@@ -54,8 +54,21 @@
 <article class="lens"><details id="numbers"><summary>See the numbers</summary><div id="stats"></div></details>
 <div class="flex lower"><a href="#events" id="count"></a><button id="agents">Ask AI about this chart ↗</button><button id="analyze" hidden>Analyze</button></div></article></div>
 <article id="interest">
-<div id="mapRange" role="group" aria-label="Timeline"></div>
-<div class="flex mapFilters"><label id="calendarYear">Year <select id="mapYear"></select></label><label>Market <select id="mapMarket"></select></label><label>Rules <select id="mapMode"><option value="mix">Singles + pairs</option><option value="single">Singles only</option></select></label></div>
+<div class="studyTabs"><button id="showMonthly" aria-pressed="true">Monthly outlook</button><button id="showReplay" aria-pressed="false">Replay · 30D – 50Y</button></div>
+<div id="mapRange" hidden role="group" aria-label="Timeline"></div>
+<div class="flex mapFilters"><label id="calendarYear" hidden>Year <select id="mapYear"></select></label><label id="monthDepth">History <select id="forecastDepth"><option value="50">50 years</option><option value="30">30 years</option><option value="20">20 years</option></select></label><label>Market <select id="mapMarket"></select></label><label>Rules <select id="mapMode"><option value="mix">Singles + pairs</option><option value="single">Singles only</option></select></label></div>
+<section id="monthly">
+<h3>2027 · How often did it work?</h3>
+<p>Choose a month. Each tile shows how often the leading pattern finished positive in tests using earlier years only.</p>
+<div id="forecastMonths"></div>
+<div id="monthlyReport" aria-live="polite"></div>
+<details><summary>How the monthly test works</summary>
+<p>We compare the same calendar month across complete years of data for that month. Each test starts with at least ten earlier occurrences. We use the scheduled sky at the exchange close to identify possible patterns and choose the highest ranked one before scoring the month. Months without a candidate are skipped and shown in the test history.</p>
+<p>We examine eight Moon phases and IAU constellations, including simultaneous pairs in mixed mode. A pattern must appear in at least 60% of earlier years. Its average exposure across active years and its upcoming exposure must each stay at or below 75% of trading days. We rank by positive months plus months beating the index, counting missing years as zero. Ties favor more index wins, then frequency, then alphabetical order.</p>
+<p>A positive outlook requires at least ten scored tests, coverage of 60% of test years, at least 60% positive, more than half beating the index and positive average excess return. The current leader must also clear both win thresholds historically. These exploratory cutoffs do not establish predictive power. Testing many patterns can produce chance findings.</p>
+<p>Each scheduled date uses the previous close to that close. Inactive dates earn zero. The benchmark holds the price index all month. Dividends, costs, taxes and slippage are excluded. Simulated historical tests are separate from live predictions. Research only. No investment advice.</p>
+</details></section>
+<div id="historicalReplay" hidden>
 <p id="rankYear"></p>
 <div class="mapLayout"><div><h3>Top 10 patterns</h3><p>Choose a pattern to see when it was active.</p><div id="annualPicks"></div></div>
 <div class="mapReport" aria-live="polite"><h3 id="annualTitle" tabindex="-1"></h3><div id="annualResult"></div><p id="annualNote"></p><p id="annualDetail"></p>
@@ -68,7 +81,7 @@
 <p>For each highlighted date the simulation applies the price return from the preceding market close to that date’s close. Cash earns zero on all other dates. Overlapping rules count once. Period returns compound to the total result. The model assumes the astronomical calendar is known in advance and excludes dividends, taxes, trading costs and slippage.</p>
 <p>Rolling timelines end at the latest archived close. They rank and measure patterns over the same dates, so they describe history only. Singles need 20% of sessions (up to 100), pairs need 10% (up to 40). Both thresholds round up. Short windows can be dominated by a few dates.</p>
 <p>Ranking many possibilities can produce chance findings. These are hypothetical historical results, not investment advice.</p></details>
-</article>
+</div></article>
 <article id="patterns">
 <p id="context"></p><p id="patternBrief" class="takeaway"></p><details><summary>Compare time periods</summary><div id="strips"></div></details><details id="rankDetails"><summary>See condition rankings</summary>
 <div class="flex"><h3>Condition rankings</h3><select id="sort" aria-label="Rank by"><option>Consistency</option><option>Up rate</option><option>Mean return</option><option>Exposure</option></select></div>

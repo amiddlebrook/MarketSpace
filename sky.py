@@ -43,4 +43,18 @@ if __name__=='__main__':
     assert sky_tags(cal.schedule.loc[dates[-1],'close'])==[b+' · '+v[-1][0] for b,v in values.items()]
     print('Verified',len(dates)*len(values),'positions. April eclipse and December Ophiuchus checks passed.')
     payload={'days':dates,'utc':[v.strftime('%H:%M') for v in closes],'positions':values}
+    # Project scheduled closing positions separately from observed returns.
+    from skyfield import almanac
+    future = ec.get_calendar('XNYS',start='2027-01-01',end='2027-12-31').schedule['close']
+    times = future.dt.to_pydatetime().tolist()
+    projected = locate(times)
+    ts,eph,_,_ = instruments()
+    phases = ['New Moon','Waxing crescent','First quarter','Waxing gibbous',
+              'Full Moon','Waning gibbous','Last quarter','Waning crescent']
+    angles = almanac.moon_phase(eph,ts.from_datetimes(times)).degrees
+    payload['upcoming'] = [
+        [t.date().isoformat(), [phases[int(((angle+22.5)%360)//45)]]+
+         [body+' · '+values[i][0] for body,values in projected.items()]]
+        for i,(t,angle) in enumerate(zip(times,angles))]
+    assert len(times)>245 and len({t.month for t in times})==12
     Path('public/sky.bin').write_bytes(gzip.compress(json.dumps(payload,separators=(',',':')).encode(),mtime=0))

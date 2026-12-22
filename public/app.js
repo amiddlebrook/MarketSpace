@@ -207,7 +207,7 @@ $('file').onchange=async e=>{
 let ledger=null,nodeIndex=0
 const sections={
  top:['Home'], study:['April study'],
- interest:['Of Interest','interest','Athena beneath the zodiac','Explore the top ten patterns over 30 days to 50 years, or replay a calendar year.','Open the market chart'],
+ interest:['Of Interest','interest','Athena beneath the zodiac','Find recurring patterns and see how they held up in later years.','Open the market chart'],
  home:['Market chart','chart','Saturn and its rings','Explore daily market moves alongside planetary alignments.','Compare patterns'],
  patterns:['Patterns','apollo','Apollo and the zodiac','See if a pattern held up across different time periods.','Check world events'],
  events:['Events','events','Earth and the golden armillary sphere','Compare the market on announcement days with and without the selected alignment.','Explore cycles'],
@@ -246,7 +246,7 @@ function showView(moveFocus=false){
  const view=currentView()
  document.documentElement.dataset.view=view
  sectionHeader(view)
- if(view==='interest'&&!interestReady){initInterest(data,flags,epochs,windowIds);interestReady=true}
+ if(view==='interest'&&!interestReady){initInterest(data,flags,epochs,windowIds,sky.upcoming);interestReady=true}
  $('settings').open=false
  document.querySelectorAll('nav a').forEach(a=>{
   if(a.hash==='#'+view)a.setAttribute('aria-current','page')

@@ -1,3 +1,4 @@
+import {initMonthly} from './monthly.js'
 const pct=v=>(v>0?'+':'')+v.toFixed(2)+'%'
 const money=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'})
 const months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
@@ -72,12 +73,25 @@ export function periods(days,dates,range){
  return [...groups]
 }
 
-export function initInterest(data,flags,epochs,windowIds){
+export function initInterest(data,flags,epochs,windowIds,upcoming){
  const $=id=>document.getElementById(id)
  const {years,top}=yearlyStudy(data,flags),tested=Object.keys(years).filter(y=>+y>=2002).reverse()
  for(const y of tested)$('mapYear').add(new Option(y==='2026'?'2026 · partial':y,y))
  for(const name of Object.keys(data.m))$('mapMarket').add(new Option(name,name))
- let choice=-1,range='calendar'
+ let choice=-1,range='calendar',forecast=true
+ const monthly=initMonthly(data,upcoming)
+ function switchTab(on){
+  forecast=on
+  $('monthly').hidden=$('monthDepth').hidden=!on
+  $('historicalReplay').hidden=$('mapRange').hidden=on
+  $('calendarYear').hidden=on||range!=='calendar'
+  $('showMonthly').setAttribute('aria-pressed',String(on))
+  $('showReplay').setAttribute('aria-pressed',String(!on))
+  render()
+ }
+ $('showMonthly').onclick=()=>switchTab(true)
+ $('showReplay').onclick=()=>switchTab(false)
+ $('forecastDepth').onchange=()=>render()
  for(const key of ['calendar',...epochs]){
   const b=document.createElement('button')
   b.textContent=key==='calendar'?'Calendar year':key
@@ -86,6 +100,7 @@ export function initInterest(data,flags,epochs,windowIds){
   $('mapRange').append(b)
  }
  function render(){
+  if(forecast)return monthly()
   const year=$('mapYear').value, market=$('mapMarket').value,r=data.m[market],annual=range==='calendar',days=annual?years[year]:windowIds(range,data.dates.at(-1)),mode=$('mapMode').value
   for(const b of $('mapRange').children)b.setAttribute('aria-pressed',String(b.dataset.range===range))
   $('calendarYear').hidden=!annual

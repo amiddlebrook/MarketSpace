@@ -83,3 +83,26 @@ for(const range of ['30D','90D','1Y','3Y','5Y','10Y','20Y','30Y','50Y']){
  assert.ok(Math.abs(compounded/replay(days,list.any.set,r).balance-1)<1e-10)
  console.log(range,days.length,groups.length)
 }
+import {monthStudy,calendar} from './public/monthly.js'
+const jan=Array.from({length:25},(_,i)=>[[''+(2000+i)+'-01-02',['A','D']],[''+(2000+i)+'-01-03',['B','D']]])
+const values=new Map(jan.flatMap(([a,b])=>[[a[0],1],[b[0],-1]]))
+const trial=monthStudy(jan,jan[0],values,false)
+assert.equal(trial.n,15)
+assert.equal(trial.pass,true)
+assert.deepEqual(trial.picks.map(p=>p.name),['A','B'])
+for(const [a,b] of jan.slice(10)){values.set(a[0],-4);values.set(b[0],3)}
+const changedTest=monthStudy(jan,jan[0],values,false)
+assert.equal(changedTest.test[0].name,trial.test[0].name)
+assert.ok(changedTest.test[0].result<0)
+assert.equal(changedTest.pass,false)
+if((await import('node:fs')).existsSync('public/sky.bin')){
+ const sky=JSON.parse(gunzipSync(readFileSync('public/sky.bin')))
+ for(const [body,rows] of Object.entries(sky.positions))rows.forEach(([name],i)=>(x.g[body+' · '+name]??=[]).push(i))
+ const result=calendar(x,sky.upcoming,'S&P 500 price',50,true)
+ for(const [i,item] of result.entries()){
+  assert.equal(item.history.length,i===11?49:50)
+  assert.ok(item.picks.length>0)
+  assert.ok(item.picks.every(p=>p.dates.every(d=>d.startsWith('2027-')&&+d.slice(5,7)===i+1)))
+  console.log('Monthly check',item.name,item.n,item.hits,item.beats,item.pass)
+ }
+}
