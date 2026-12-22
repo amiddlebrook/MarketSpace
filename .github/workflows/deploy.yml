@@ -20,13 +20,13 @@ jobs:
     outputs:
       revision: ${{ steps.source.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
           persist-credentials: false
       - id: source
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: node test.mjs && python3 -B test_refresh.py
@@ -54,12 +54,12 @@ jobs:
           fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - if: steps.access.outputs.ready == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ needs.verify.outputs.revision }}
           persist-credentials: false
       - if: steps.access.outputs.ready == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
       - if: steps.access.outputs.ready == 'true'

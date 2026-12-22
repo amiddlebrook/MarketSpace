@@ -22,6 +22,7 @@ try {
   assert.ok(await page.locator('#lagRows tr').count()>1)
   await page.selectOption('#target',{index:2})
   assert.match(await page.innerText('#forwardTitle'),/Sector 2/)
+  console.log("Viewport",width,await page.evaluate(()=>[document.body.scrollWidth,...Array.from(document.querySelectorAll("body *")).filter(el=>el.getBoundingClientRect().right>innerWidth+1&&!el.closest(".scroll,nav")).slice(0,10).map(el=>el.tagName+"#"+el.id+"."+el.className)]))
   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
   assert.deepEqual(errors,[])
   await page.close()
