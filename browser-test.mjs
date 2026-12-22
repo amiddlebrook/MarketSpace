@@ -13,6 +13,23 @@ try {
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
    assert.equal(await page.evaluate(()=>window.scrollY),0)
   }
+  const seen=new Set()
+  const checkArt=async view=>{
+   const src=await page.locator('#skyArt').evaluate(async el=>{
+    const url=getComputedStyle(el,'::before').backgroundImage.slice(5,-2)
+    const img=new Image()
+    img.src=url
+    await img.decode()
+    return url
+   })
+   assert.ok(!seen.has(src),view+' repeats an earlier background')
+   seen.add(src)
+   if(view!=='study')assert.ok(await page.locator('#cover').evaluate(el=>{
+    const layer=getComputedStyle(el,'::before')
+    return layer.maskImage.includes('gradient')&&layer.backgroundImage.includes('.webp')&&getComputedStyle(el).maskImage==='none'
+   }))
+   return src
+  }
   const visit=async view=>{
    assert.ok(await page.locator('#menu').isVisible())
    await page.click('#menu a[href="#'+view+'"]')
@@ -26,7 +43,7 @@ try {
   assert.equal(await sky.isVisible(),false)
   await visit('interest')
   assert.ok(await sky.isVisible())
-  const source=await sky.locator('img').evaluate(async img=>{await img.decode();return img.currentSrc})
+  const source=await checkArt('interest')
   assert.ok(source.endsWith(width<=900?'meridian.webp':'firmament.webp'))
   await page.selectOption('#artLevel','off')
   assert.equal(await sky.isVisible(),false)
@@ -70,6 +87,7 @@ try {
   await page.keyboard.press('Escape')
   await page.click('.brand')
   await page.click('.primary')
+  await checkArt('study')
   await atTop()
   const fits=async()=>assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1),'Page overflow at '+width)
   await fits()
@@ -78,6 +96,7 @@ try {
   await page.locator('#bars button').nth(2).click()
   assert.equal(await page.innerText('#daily'),'−5.97%')
   await page.click('#replay')
+  await checkArt('home')
   assert.match(await page.innerText('#reading'),/2025-04-04/)
   await atTop()
   await page.click('#directions summary')
@@ -102,10 +121,12 @@ try {
   assert.match(await page.innerText('#stats'),/11433/)
   await page.click('#done')
   await visit('events')
+  await checkArt('events')
   await page.click('#tariff')
   await atTop()
   assert.equal(await page.locator('#rows tr').count(),8)
   await visit('symbols')
+  await checkArt('symbols')
   assert.equal(await page.locator('table:visible').count(),0)
   for(let index=0;index<7;index++){
    await page.selectOption('#system',{index})
@@ -124,11 +145,13 @@ try {
   await page.selectOption('#system',{index:6})
   await page.locator('#wheel [data-node="1"]').click()
   await visit('forward')
+  await checkArt('forward')
   await page.selectOption('#target',{index:2})
   assert.match(await page.innerText('#forwardTitle'),/Sector 2/)
   console.log("Viewport",width,await page.evaluate(()=>[document.body.scrollWidth,...Array.from(document.querySelectorAll("body *")).filter(el=>el.getBoundingClientRect().right>innerWidth+1&&!el.closest(".scroll,nav")).slice(0,10).map(el=>el.tagName+"#"+el.id+"."+el.className)]))
   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
   await visit('patterns')
+  await checkArt('patterns')
   await page.click('#rankDetails>summary')
   await fits()
   await page.click('#ranks button')

@@ -223,7 +223,7 @@ function sectionHeader(view){
  $('sectionNumber').textContent='0'+(index+1)+'  /  06'
  $('sectionTitle').textContent=name
  $('purpose').textContent=purpose
- $('cover').style.backgroundImage='linear-gradient(90deg,#070d17df,transparent 65%),url('+art+'.webp)'
+ $('cover').style.setProperty('--banner','url('+art+'.webp)')
  $('artOpen').onclick=()=>{
   $('artImage').src=art+'.webp'
   $('artImage').alt=caption
