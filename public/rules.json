@@ -1,0 +1,26 @@
+{
+  "Accuracy top 10": [
+    "Solar eclipse",
+    "Moon conjunction Mercury",
+    "Venus opposition Neptune",
+    "Sun opposition Pluto",
+    "Mercury opposition Mars",
+    "Sun opposition Uranus",
+    "Sun conjunction Mars",
+    "Venus sextile Pluto",
+    "Venus conjunction Jupiter",
+    "Mars square Saturn"
+  ],
+  "Combined top 10": [
+    "Venus trine Pluto",
+    "Venus sextile Pluto",
+    "Mars in Aries",
+    "Moon sextile Neptune",
+    "Sun in Capricorn",
+    "Sun in Scorpio",
+    "Mars square Pluto",
+    "Venus in Pisces",
+    "Mercury square Pluto",
+    "Moon in Scorpio"
+  ]
+}

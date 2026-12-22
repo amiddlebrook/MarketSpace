@@ -22,3 +22,26 @@ const mock={architecture:{input_modalities:['text'],output_modalities:['text']},
 assert.deepEqual(shortlist([mock,{...mock,id:'paid'},{...mock,pricing:{prompt:'0',completion:1}},{...mock,pricing:{...mock.pricing,request:'0.01'}},{...mock,pricing:{}}],new Set()),[mock])
 assert.equal(shortlist([mock],new Set([mock.id])).length,0)
 console.log('Archive, study replay, event alignment and model filters passed.')
+import {maps,splitCycles,diagram} from './public/symbols.js'
+import {score} from './public/forward.js'
+for(const map of maps){
+ const n=map.names.length
+ const bins=splitCycles(ids,r,n)
+ assert.equal(bins.reduce((a,b)=>a+b.count,0),ids.length)
+ assert.equal(splitCycles([n+1],r,n)[1].count,1)
+ assert.equal(splitCycles([n+1],r,n)[1].verdict,'Sparse')
+ assert.equal(diagram(map,0).match(/data-node=/g).length,n)
+}
+const ledger=JSON.parse(readFileSync('public/forward.json'))
+for(const basket of Object.values(ledger.rules)){
+ assert.equal(basket.length,10)
+ assert.ok(basket.every(k=>x.g[k]))
+}
+const a={date:'2027-01-08',issued:'2027-01-06T21:00Z',prior:'2027-01-07T21:00Z',close:'2027-01-08T21:00Z',active:['Full Moon'],events:['CPI'],results:{m:{up:true,large:false}}}
+const fake={rows:[a,{...a,issued:a.prior},{...a,results:{}},{...a,active:[],events:[],results:{m:{up:false,large:true}}}]}
+const result=score(fake,'m','Full Moon')
+assert.equal(result.on.n,1)
+assert.equal(result.pending.length,1)
+assert.equal(result.all.rate,50)
+assert.equal(score(fake,'m','Full Moon','CPI').all.n,1)
+console.log('Cycle mapping and forward scoring passed.')

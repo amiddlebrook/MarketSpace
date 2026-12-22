@@ -4,7 +4,7 @@
 <body>
 <header><div class="wrap bar">
 <strong><svg width="40" height="40" viewBox="-22 -22 44 44" fill="none" stroke="currentColor"><circle r="14"/><ellipse rx="22" ry="7" transform="rotate(-36)"/><path fill="currentColor" d="M0-18Q1 0 12 0Q1 0 0 18Q-1 0-12 0Q-1 0 0-18"/></svg>MarketSpace</strong>
-<nav><a href="#home">Observatory</a><a href="#patterns">Patterns</a><a href="#events">Event Atlas</a></nav>
+<nav><a href="#home">Observatory</a><a href="#patterns">Patterns</a><a href="#events">Event Atlas</a><a href="#symbols">Symbol Lab</a><a href="#forward">Forward test</a></nav>
 <button class="gold" id="agents">✧ &nbsp; AI Analysts</button></div></header>
 <main class="wrap" id="home">
 <section class="hero"><small>✦ &nbsp; ASTROLOGY &nbsp; / &nbsp; FINANCIAL MARKETS</small>
@@ -34,6 +34,22 @@
 <div id="cross"></div><p id="stock"></p>
 <div class="scroll list"><table><thead><tr><th>Session</th><th>Event</th><th>Condition</th><th>Index move</th></tr></thead><tbody id="rows"></tbody></table></div>
 <button id="import">+ Import local events</button></article>
+<article id="symbols">
+<small>03 &nbsp; / &nbsp; EXPERIMENTAL CYCLES</small>
+<div class="flex"><h2>Symbol Lab</h2><select id="system" aria-label="Symbol system"><option>Enneagram</option><option>Tree of Life</option><option>Seven chakras</option></select>
+<select id="intersect" aria-label="Cycle comparison"><option>All sessions</option><option>Astrology active</option><option>Overlay events</option><option>Both active</option></select></div>
+<p id="symbolContext"></p>
+<div class="lab"><div id="wheel"></div><div><h3 id="focusName"></h3><p id="readout"></p>
+<div class="scroll"><table><thead><tr><th>Position</th><th>Days</th><th>Up rate</th><th>Early gap</th><th>Late gap</th><th>Direction</th></tr></thead><tbody id="cycles"></tbody></table></div></div></div>
+<details><summary>How dates map to symbols</summary><p>December 20, 1976, the first return date, is position 1. Each trading session advances one position, wrapping after 9, 10 or 7. Changing the window or applying a filter never resets the count. This experimental convention tests periodicity. The names and diagrams are visual references. No traditional market meaning is assumed.</p>
+<p>Gaps compare mean daily returns at one position with the other positions in the same half of the selected sample. Fewer than ten observations at the position in either half is sparse. A repeated sign can occur by chance, especially across many tests. Both halves are historical.</p></details></article>
+<article id="forward"><small>04 &nbsp; / &nbsp; AFTER DECEMBER 18, 2026</small>
+<div class="flex"><h2>Forward test</h2><select id="target" aria-label="Forward hypothesis"><option>Astrological condition</option><option>Symbol position</option><option>Both active</option></select><select id="release" aria-label="Forward macro filter"><option value="All">All sessions</option><option>CPI</option><option>Jobs</option><option>Fed</option></select></div>
+<p>The archive ends on December 18, 2026. Only calls logged before the prior close qualify here. The 2026 baskets stay fixed. An active condition calls for an up day. An inactive condition makes no call.</p>
+<h3 id="forwardTitle"></h3><p id="check"></p><div id="scores"></div>
+<div class="scroll list"><table><thead><tr><th>Session</th><th>Issued (UTC)</th><th>Call</th><th>Events</th><th>Outcome</th></tr></thead><tbody id="calls"></tbody></table></div>
+<p id="sources"></p><p>Event filters use published dates and apply to settled sessions only. Missing or delayed releases may change those subsets. A large move is at least 1% in either direction. The comparison covers all logged dates for the selected market, independent of the archive window.</p>
+<a href="forward.json">Inspect forecast records ↗</a></article>
 </div><footer>MarketSpace &nbsp; · &nbsp; Historical research through Dec 18, 2026 &nbsp; · &nbsp; <a href="sources.csv">Sources ↓</a></footer></main>
 <dialog id="guide"><form method="dialog"><button>Close ×</button></form><h2>Study guide</h2>
 <p>Active-day growth compounds matching returns with idle cash at zero. Each point compounds index price returns from the previous close. Dividends, fees and slippage are excluded. Gold bands mark matching sessions at the New York close. Select a day on the chart to inspect it. Change the end date to replay history.</p>

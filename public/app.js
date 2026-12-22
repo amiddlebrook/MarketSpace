@@ -1,3 +1,5 @@
+import {maps,diagram,splitCycles} from './symbols.js'
+import {score} from './forward.js'
 import {study} from './engine.js'
 import {setup} from './agents.js'
 const $=id=>document.getElementById(id)
@@ -56,6 +58,7 @@ function render(){
  summary=context+'. Active '+on.n+' sessions, '+rate(on.up)+' up, mean '+pct(on.mean)+'. Inactive '+off.n+' sessions, mean '+pct(off.mean)+'. '+layer+' within window: active '+event.on.n+' mean '+pct(event.on.mean)+', inactive '+event.off.n+' mean '+pct(event.off.mean)+'.'
  $('brief').textContent=summary
  $('answer').textContent=''
+ renderLab()
  draw()
 }
 function table(){
@@ -137,9 +140,57 @@ $('file').onchange=async e=>{
  }catch(err){$('feedback').textContent=err.message}
  e.target.value=''
 }
+let ledger=null,nodeIndex=0
 function nav(){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===(location.hash||'#home')))}
 window.onhashchange=nav;nav()
 $('loading').hidden=true;$('desk').hidden=false;render()
 new ResizeObserver(draw).observe(canvas)
-if(['#patterns','#events'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()
+if(['#patterns','#events','#symbols','#forward'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()
 setup(()=>summary)
+
+function renderLab(){
+ renderForward()
+ const map=maps[$('system').selectedIndex],mode=$('intersect').selectedIndex
+ const subsetIds=ids.filter(i=>(!(mode&1)||flags[key].has(i))&&(!(mode&2)||isEvent(i)))
+ const rows=splitCycles(subsetIds,r,map.names.length),focus=rows[nodeIndex]
+ $('wheel').innerHTML=diagram(map,nodeIndex)
+ $('symbolContext').textContent=[$('market').value,epoch+' through '+$('end').value,mode&1?key:'',mode&2?layer:'',subsetIds.length+' sessions',map.names.length+' positions'].filter(Boolean).join(' · ')
+ $('focusName').textContent=map.name+' · '+map.names[nodeIndex]
+ const pivot=dates[subsetIds[Math.floor(subsetIds.length/2)]]
+ $('readout').textContent=focus.count?focus.count+' sessions here. Mean return gap '+gap(focus.gap)+' across both halves. Later half starts '+pivot+'.':'No matching sessions here. Try a longer period.'
+ $('cycles').innerHTML=rows.map((row,i)=>'<tr class="'+(i===nodeIndex?'selected':'')+'"><td><button data-node="'+i+'">'+map.names[i]+'</button></td><td>'+row.count+'</td><td>'+rate(row.up)+'</td><td class="'+color(row.early.gap)+'">'+gap(row.early.gap)+'</td><td class="'+color(row.late.gap)+'">'+gap(row.late.gap)+'</td><td>'+row.verdict+'</td></tr>').join('')
+}
+$('system').onchange=()=>{nodeIndex=0;renderLab()}
+$('intersect').onchange=renderLab
+$('cycles').onclick=$('wheel').onclick=e=>{
+ const target=e.target.closest('[data-node]')
+ if(target){nodeIndex=Number(target.dataset.node);renderLab()}
+}
+$('wheel').onkeydown=e=>{
+ if(['Enter',' '].includes(e.key)){
+  e.preventDefault();$('wheel').onclick(e)
+  $('wheel').querySelector('[aria-pressed="true"]').focus()
+ }
+}
+function renderForward(){
+ const market=$('market').value
+ const map=maps[$('system').selectedIndex],target=$('target').selectedIndex
+ const symbol='cycle-'+map.names.length+'-'+nodeIndex
+ const selected=target===0?[key]:target===1?[symbol]:[key,symbol]
+ $('forwardTitle').textContent=market+' · '+selected.map(k=>k===symbol?map.name+' / '+map.names[nodeIndex]:k).join(' + ')
+ if(!ledger)return
+ const result=score(ledger,market,selected,$('release').value)
+ const {on,off,all,pending,settled}=result
+ $('check').textContent=ledger.checked?'Last refresh '+ledger.checked.slice(0,16).replace('T',' ')+' UTC · '+pending.length+' awaiting results · '+(on.n?'Up-rate difference versus all eligible sessions '+gap(on.rate-all.rate):'No settled calls in this selection.'):'Collection is paused. No calls have been issued. The first refresh will record future sessions only.'
+ $('scores').innerHTML=[['Active calls',on],['Inactive days',off],['All eligible days',all]].map(([label,a])=>'<div>'+label+'<b>'+rate(a.rate)+' up</b><span>'+a.hits+' of '+a.n+' up · '+rate(a.large)+' large moves</span></div>').join('')
+ $('calls').replaceChildren()
+ for(const row of [...settled,...pending].sort((a,b)=>b.date.localeCompare(a.date))){
+  const tr=$('calls').insertRow(),out=row.results[market]
+  for(const v of [row.date,row.issued.slice(0,16).replace('T',' '),selected.every(k=>row.active.includes(k))?'Up':'No call',row.events.join(', ')||'—',out?(out.up?'Up':'Flat or down'):'Pending'])tr.insertCell().textContent=v
+ }
+ $('sources').textContent=Object.entries(ledger.sources).map(([name,state])=>name+' '+state).join(' · ')
+}
+$('target').onchange=$('release').onchange=renderForward
+fetch('forward.json',{cache:'no-store'}).then(res=>res.json()).then(value=>{
+ ledger=value;renderForward()
+}).catch(()=>{$('check').textContent='Forecast records unavailable. Historical results remain accessible.'})

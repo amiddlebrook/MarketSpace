@@ -1,0 +1,24 @@
+name: Refresh forward test
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: forward-test
+jobs:
+  refresh:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -B test_refresh.py && python -B refresh.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/forward.json
+          git diff --cached --quiet || git commit -m "Log new forward calls and settle published outcomes"
+          git push origin HEAD:main
