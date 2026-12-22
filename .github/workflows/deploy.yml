@@ -37,33 +37,45 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused --fail --silent http://127.0.0.1:8010/ >/dev/null
           node browser-test.mjs
-  deploy:
+      - name: Check static deployment bundle
+        run: npx --yes wrangler@4 deploy --dry-run
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+  connection:
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 2
+    outputs:
+      connected: ${{ steps.access.outputs.ready }}
     steps:
-      - id: access
+      - name: Check Cloudflare configuration
+        id: access
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [[ -z "$CF_TOKEN" || -z "$CF_ACCOUNT" ]]; then
+            [[ -n "$CF_TOKEN" ]] || echo "::warning::Missing CLOUDFLARE_API_TOKEN"
+            [[ -n "$CF_ACCOUNT" ]] || echo "::warning::Missing CLOUDFLARE_ACCOUNT_ID"
             echo "::warning::Cloudflare deployment paused. Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in Actions secrets."
             echo "Tests passed. **No deployment** — Cloudflare credentials missing." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
-      - if: steps.access.outputs.ready == 'true'
-        uses: actions/checkout@v5
+  deploy:
+    needs: [verify, connection]
+    if: needs.connection.outputs.connected == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
         with:
           ref: ${{ needs.verify.outputs.revision }}
           persist-credentials: false
-      - if: steps.access.outputs.ready == 'true'
-        uses: actions/setup-node@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - if: steps.access.outputs.ready == 'true'
-        name: Publish static assets and verify revision
+      - name: Publish static assets and verify revision
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

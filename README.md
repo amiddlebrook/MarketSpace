@@ -16,7 +16,7 @@ Deploy from a machine authenticated to a Cloudflare Workers Free account with `n
 2. Save CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as [repository Actions secrets](https://github.com/amiddlebrook/MarketSpace/settings/secrets/actions). Never commit a token.
 3. Run [Test and deploy MarketSpace](https://github.com/amiddlebrook/MarketSpace/actions/workflows/deploy.yml) on main. Its summary shows the verified workers.dev URL and commit, or an explicit no-deployment message when credentials are absent. No second Cloudflare Git integration is needed.
 
-The workflow also runs after pushes to main and successful manual forward updates. It tests the current main revision using Node, Python and Chrome at 390 and 1440 pixels. Only the tested revision is published. Production runs are serialized. The public-repository check skips private repositories to avoid metered private runner minutes. Keep the repository public and use standard GitHub-hosted runners. The missing-credentials path skips publishing and reports a warning. A green check alone does not establish that a site is live.
+The workflow also runs after pushes to main and successful manual forward updates. It tests the current main revision using Node, Python and Chrome at 390 and 1440 pixels. Only the tested revision is published. Production runs are serialized. The public-repository check skips private repositories to avoid metered private runner minutes. Keep the repository public and use standard GitHub-hosted runners. Wrangler checks the static bundle in dry-run mode. A separate connection job reports missing credentials by name and marks deployment as skipped. A green check alone does not establish that a site is live.
 
 ## Try the study
 
