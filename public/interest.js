@@ -1,3 +1,4 @@
+import {explain} from './guide.js'
 import {initMonthly} from './monthly.js'
 const pct=v=>(v>0?'+':'')+v.toFixed(2)+'%'
 const money=v=>v.toLocaleString('en-US',{style:'currency',currency:'USD'})
@@ -100,6 +101,7 @@ export function initInterest(data,flags,epochs,windowIds,upcoming){
   $('mapRange').append(b)
  }
  function render(){
+  $('quickMonth').hidden=!forecast
   if(forecast)return monthly()
   const year=$('mapYear').value, market=$('mapMarket').value,r=data.m[market],annual=range==='calendar',days=annual?years[year]:windowIds(range,data.dates.at(-1)),mode=$('mapMode').value
   for(const b of $('mapRange').children)b.setAttribute('aria-pressed',String(b.dataset.range===range))
@@ -109,6 +111,11 @@ export function initInterest(data,flags,epochs,windowIds,upcoming){
   const span=dates(days[0])+' – '+dates(days.at(-1))
   const selected=picks[choice]||any
   const outcome=replay(days,selected.set,r),hold=replay(days,new Set(days),r)
+  const diff=outcome.balance-hold.balance
+  const verdict=!outcome.n?'Check a period when the pattern was active.':Math.abs(diff)<.005?'Check why the two outcomes matched.':diff<0?'Check where the pattern fell behind.':annual?'Check if the lead lasted in other years.':'Test this result on different dates.'
+  explain('interest',market.replace(' price','')+' · '+selected.name+' · '+(annual?year:range),verdict,
+   'Starting with $100, the pattern ended at '+money(outcome.balance)+' and the index at '+money(hold.balance)+'. '+(annual?'The list was chosen before '+year+'.':'These dates were also used to choose the winners, so the comparison favors them.'),
+   annual&&diff>0?'Compare yearly outcomes':'Inspect the active dates',annual&&diff>0?'annualHistory':'yearMap')
   $('annualTitle').textContent=selected.name
   $('annualResult').textContent=money(outcome.balance)
   $('annualResult').className=outcome.gain>=0?'pos':'neg'

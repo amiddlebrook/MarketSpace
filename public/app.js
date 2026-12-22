@@ -1,3 +1,4 @@
+import {explain,showGuide} from './guide.js'
 import {initInterest} from './interest.js'
 import {feature} from './feature.js'
 import {maps,diagram,splitCycles,lagStudy,fib,golden,positionKey} from './symbols.js'
@@ -49,9 +50,26 @@ function render(){
  const name=$('market').value.replace(' price','')
  $('selection').textContent=name+'  /  '+epoch+'  /  '+key+(only?'  /  '+layer+' only':'')
  $('finding').textContent=on.n&&off.n?'With '+key+', the '+name+' rose on '+rate(on.up)+' of '+on.n+(only?' event':'')+' days. Without it, the index rose on '+rate(off.up)+' of '+off.n+' days.':'There are too few matching or comparison days. Try a longer period.'
+ const where=name+' · '+epoch+' through '+end+(only?' · '+layer:'')
+ const few=Math.min(on.n,off.n)<10
+ explain('home',where,few?'Widen the window before judging '+key+'.':on.up>off.up&&delta>0?'Check whether the advantage lasted.':on.up>off.up?'Check why more up days didn’t lift the average.':'Check the odds with and without '+key+'.',
+  few?key+' appeared on '+on.n+' of '+group.length+' days. We need more days on both sides for a useful comparison.':
+  'The index rose on '+rate(on.up)+' of days with '+key+' and '+rate(off.up)+' without it. Average daily returns were '+pct(on.mean)+' and '+pct(off.mean)+', respectively.',
+  few?'Change the time period':on.up>off.up&&delta>0?'Compare four periods':'Check the daily returns',few?'settings':on.up>off.up&&delta>0?'chartQuarters':'numbers')
  const a=rank(group,key,r)
  const usable=a.parts.filter(Number.isFinite)
  $('patternBrief').textContent=usable.length===4?'The average return was higher with '+key+' in '+usable.filter(v=>v>0).length+' of 4 periods.':'There aren’t enough observations to compare all four periods. Try a longer window.'
+ const better=usable.filter(v=>v>0).length
+ explain('patterns',where+' · '+key,usable.length<4?'Try a longer window.':better===4?'Check this pattern against new data.':better===0?'Set aside the case for higher returns.':'Check when the pattern broke down.',
+ usable.length<4?'Only '+usable.length+' of four periods had enough days with and without this pattern to compare.':'Average daily returns were higher with '+key+' in '+better+' of four periods. '+(better===4?'The result repeated within this sample. It still needs a test on later dates.':better?'The advantage did not hold throughout the sample.':'No period showed an advantage.'),
+ usable.length<4?'Change the time period':'See all four comparisons',usable.length<4?'settings':'segments')
+ $('quarters').replaceChildren(...a.parts.map((v,j)=>{
+  const slice=group.slice(j*group.length/4,(j+1)*group.length/4)
+  const line=document.createElement('p')
+  line.textContent=(slice.length?dates[slice[0]]+' to '+dates[slice.at(-1)]:'Period '+(j+1))+' · '+(Number.isFinite(v)?gap(v):'Too few days')
+  return line
+ }))
+ $('chartQuarterRows').replaceChildren(...[...$('quarters').children].map(row=>row.cloneNode(true)))
  $('stats').innerHTML=stat(only?'Active event days':'Active days',on.n+' / '+group.length)+stat('Exposure',rate(on.n/group.length*100))+stat('Mean daily return',pct(on.mean))+stat('Compounded on active days',on.n?pct(on.gain):'—')+stat('Active − inactive',gap(delta))+
  (Math.min(on.n,off.n)<10?'<small>LIMITED SAMPLE</small>':'')
  const context=$('market').value+' · '+epoch+' through '+end+' · '+(only?layer:'All sessions')+' · '+key
@@ -65,6 +83,10 @@ function render(){
  const event=compare(marked,key,r)
  const start=tickers.includes(layer)?(layer==='GOOGL'?'2016':'2007'):layer==='Company filings'?'2007':layer==='Tariff window'?'2025-04':layer==='Local events'?'local file':'2002'
  $('eventBrief').textContent=marked.length?name+' rose on '+marked.filter(i=>r[i]>0).length+' of '+marked.length+' event days. '+event.on.n+' coincided with '+key+'.':'No events in this window. Choose another event or a longer period.'
+ const thin=Math.min(event.on.n,event.off.n)<10
+ explain('events',name+' · '+layer+' · '+epoch, !marked.length?'Choose a different event or period.':thin?'Check more event dates before drawing a conclusion.':'Compare the announcement days side by side.',
+ !marked.length?'There were no matching dates in this window. Coverage starts in '+start+'.':key+' coincided with '+event.on.n+' of '+marked.length+' event days. '+(event.on.n&&event.off.n?'The index averaged '+pct(event.on.mean)+' with the pattern and '+pct(event.off.mean)+' without it.':'There is no second group to compare.'),
+ marked.length?'See the event dates':'Change event filters',marked.length?'eventDates':'settings')
  $('summary').textContent=layer+' · '+marked.length+' matching sessions · Coverage from '+start+'. Average daily index return by '+key+' status. Each date counts once.'
  $('cross').innerHTML=card('Event + active',event.on)+card('Event + inactive',event.off)+card('All selected events',stats(marked,r))
  const stock=data.companies.find(c=>c.ticker===layer)
@@ -222,7 +244,7 @@ function sectionHeader(view){
  const index=research.indexOf(view)
  $('sectionNumber').textContent='0'+(index+1)+'  /  06'
  $('sectionTitle').textContent=name
- $('purpose').textContent=purpose
+ showGuide(view)
  $('cover').style.setProperty('--banner','url('+art+'.webp)')
  $('artOpen').onclick=()=>{
   $('artImage').src=art+'.webp'
@@ -293,6 +315,9 @@ function renderLab(){
  $('wheel').innerHTML=diagram(map,nodeIndex)
  $('symbolContext').textContent=[$('market').value,epoch+' through '+$('end').value,mode&1?key:'',mode&2?layer:'',subsetIds.length+' sessions',map.names.length+' positions'].filter(Boolean).join(' · ')
  $('focusName').textContent=map.name+' · '+map.names[nodeIndex]
+ explain('symbols',map.name+' · '+map.names[nodeIndex]+' · '+epoch,focus.verdict==='Sparse'?'Collect more observations for this position.':focus.verdict==='Reversal'?'Treat this reversal as a warning.':'Compare the two halves of the sample.',
+ focus.verdict==='Sparse'?'This position had '+focus.early.count+' observations in the first half and '+focus.late.count+' in the second. A comparison needs at least ten in each half and other positions to measure against.':'Compared with the other positions, the daily return gap was '+gap(focus.early.gap)+' in the first half and '+gap(focus.late.gap)+' in the second.'+(focus.verdict==='Reversal'?' The direction changed.':''),
+ 'See the other positions','positionTable')
  const pivot=dates[subsetIds[Math.floor(subsetIds.length/2)]]
  $('readout').textContent=focus.count?focus.count+' sessions here. Mean return gap '+gap(focus.gap)+' across both halves. Later half starts '+pivot+'.':'No matching sessions here. Try a longer period.'
  $('cycles').innerHTML=rows.map((row,i)=>'<tr class="'+(i===nodeIndex?'selected':'')+'"><td><button data-node="'+i+'">'+map.names[i]+'</button></td><td>'+row.count+'</td><td>'+rate(row.up)+'</td><td class="'+color(row.early.gap)+'">'+gap(row.early.gap)+'</td><td class="'+color(row.late.gap)+'">'+gap(row.late.gap)+'</td><td>'+row.verdict+'</td></tr>').join('')
@@ -319,6 +344,9 @@ function renderForward(){
  const result=score(ledger,market,selected,$('release').value)
  const {on,off,all,pending,settled}=result
  $('check').textContent=ledger.checked?'Last refresh '+ledger.checked.slice(0,16).replace('T',' ')+' UTC · '+pending.length+' awaiting results · '+(on.n?'Up-rate difference versus all eligible sessions '+gap(on.rate-all.rate):'No settled calls in this selection.'):'Collection is paused. No calls have been issued. The first refresh will record future sessions only.'
+ explain('forward',$('forwardTitle').textContent,!on.n?'Wait for a completed prediction.':on.n<10?'Wait for more predictions to settle.':'Compare the calls with days without a call.',
+ !on.n?'No up calls have a recorded outcome for this selection. Historical replays cannot confirm live accuracy.':on.hits+' of '+on.n+' up calls were correct.'+(off.n?' On days without a call, the index rose '+off.hits+' times in '+off.n+' sessions.':' No days without a call are available for comparison.'),
+ 'Inspect the prediction log','records')
  $('scores').innerHTML=[['Active calls',on],['Inactive days',off],['All eligible days',all]].map(([label,a])=>'<div>'+label+'<b>'+rate(a.rate)+' up</b><span>'+a.hits+' of '+a.n+' up · '+rate(a.large)+' large moves</span></div>').join('')
  $('calls').replaceChildren()
  for(const row of [...settled,...pending].sort((a,b)=>b.date.localeCompare(a.date))){
@@ -330,4 +358,4 @@ function renderForward(){
 $('target').onchange=$('release').onchange=renderForward
 fetch('forward.json',{cache:'no-store'}).then(res=>res.json()).then(value=>{
  ledger=value;renderForward()
-}).catch(()=>{$('check').textContent='Forecast records unavailable. Historical results remain accessible.'})
+}).catch(()=>{explain('forward','Results','Wait for the prediction log.','The log could not be loaded. Live accuracy is unavailable.','Check the record status','check');$('check').textContent='Forecast records unavailable. Historical results remain accessible.'})

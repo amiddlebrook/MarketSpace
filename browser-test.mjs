@@ -28,6 +28,12 @@ try {
     const layer=getComputedStyle(el,'::before')
     return layer.maskImage.includes('gradient')&&layer.backgroundImage.includes('.webp')&&getComputedStyle(el).maskImage==='none'
    }))
+   if(view!=='study'){
+    assert.ok(await page.locator('#takeaway').isVisible())
+    assert.ok((await page.innerText('#decision')).length>8)
+    assert.ok((await page.innerText('#reason')).length>15)
+    assert.equal(await page.locator('#quickMonth').isVisible(),view==='interest')
+   }
    return src
   }
   const visit=async view=>{
@@ -45,6 +51,12 @@ try {
   assert.ok(await sky.isVisible())
   const source=await checkArt('interest')
   assert.ok(source.endsWith(width<=900?'meridian.webp':'firmament.webp'))
+  assert.match(await page.innerText('#reason'),/29 of 40.*16 of 40/)
+  await page.click('#evidence')
+  assert.equal(await page.locator('#monthEvidence tbody tr:visible').count(),40)
+  await page.selectOption('#quickMonth','1')
+  assert.match(await page.innerText('#question'),/February/)
+  await page.selectOption('#quickMonth','0')
   await page.selectOption('#artLevel','off')
   assert.equal(await sky.isVisible(),false)
   await page.selectOption('#artLevel','full')
@@ -61,6 +73,8 @@ try {
   assert.match(await page.innerText('#monthlyReport'),/of 49 past/)
   assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
   await page.click('#showReplay')
+  assert.match(await page.innerText('#reason'),/Starting with/)
+  assert.equal(await page.locator('#quickMonth').isVisible(),false)
   assert.equal(await page.locator('#annualPicks button').count(),11)
   assert.equal(await page.locator('#yearMap button').count(),12)
   for(const [range,count] of [['30D',5],['1Y',13],['50Y',51],['calendar',12]]){
@@ -122,6 +136,9 @@ try {
   await page.click('#done')
   await visit('events')
   await checkArt('events')
+  await page.click('#evidence')
+  assert.ok(await page.locator('#eventDates[open], #settings[open]').count())
+  await page.evaluate(()=>{document.querySelector('#settings').open=false})
   await page.click('#tariff')
   await atTop()
   assert.equal(await page.locator('#rows tr').count(),8)
@@ -146,6 +163,8 @@ try {
   await page.locator('#wheel [data-node="1"]').click()
   await visit('forward')
   await checkArt('forward')
+  await page.click('#evidence')
+  assert.ok(await page.locator('#records[open]').count())
   await page.selectOption('#target',{index:2})
   assert.match(await page.innerText('#forwardTitle'),/Sector 2/)
   console.log("Viewport",width,await page.evaluate(()=>[document.body.scrollWidth,...Array.from(document.querySelectorAll("body *")).filter(el=>el.getBoundingClientRect().right>innerWidth+1&&!el.closest(".scroll,nav")).slice(0,10).map(el=>el.tagName+"#"+el.id+"."+el.className)]))

@@ -12,13 +12,13 @@
 <div class="wrap lead">
 <small>April 2025 &nbsp; / &nbsp; S&amp;P 500</small>
 <h1>One alignment,<br><i>two extremes.</i></h1>
-<p>The market plunged, then rebounded. Venus and Mars stayed in alignment. Could that alignment predict which way stocks would move?</p>
-<div class="entryLinks"><a class="gold primary" href="#study">See the 8-day study &nbsp; →</a><a href="#interest">See the top 10 patterns ↗</a></div>
+<p>Compare April 4 with April 9. The S&amp;P 500 fell 5.97% and then rose 9.52% on those two days, even as Venus and Mars stayed aligned.</p>
+<div class="entryLinks"><a class="gold primary" href="#study">See the 8-day study &nbsp; →</a><a href="#interest">Check the monthly outlook ↗</a></div>
 </div></section>
 <section id="study" class="wrap">
 <a class="back" href="#top">← Introduction</a>
-<h2>Eight trading days</h2>
-<p>During the tariff announcements, Venus and Mars stayed within 3° of a 120° angle. Select a day to see how the S&amp;P 500 moved.</p>
+<h2>Compare the selloff and the rebound</h2>
+<p>Select April 4 and April 9 below. The index moved in opposite directions while Venus and Mars stayed within 3° of a 120° angle.</p>
 <div class="featureData">
 <div><small id="dayLabel">S&amp;P 500 &nbsp; / &nbsp; Daily change</small><div id="daily" aria-live="polite"></div></div>
 <div id="bars" role="group" aria-label="Daily returns, April 2025"></div>
@@ -32,8 +32,12 @@
 <div id="desk" hidden>
 <div class="viewHead"><a id="priorView" href="#top">← Home</a><button id="method">Study guide</button></div>
 <div id="cover"><div><small id="sectionNumber"></small><h1 id="sectionTitle"></h1></div><button id="artOpen" aria-label="View full artwork" title="View full artwork">⤢</button></div>
-<p id="purpose"></p>
-<div class="chartTitle"><p id="finding"></p></div>
+<section id="takeaway" hidden aria-labelledby="decision">
+<div aria-live="polite" aria-atomic="true"><small id="question"></small>
+<h2 id="decision" tabindex="-1"></h2><p id="reason"></p></div>
+<div class="decisionTools"><button id="evidence" class="gold"></button><select hidden id="quickMonth" aria-label="Outlook month"></select></div>
+</section>
+
 <details id="settings"><summary id="settingsLabel"><span>Filters</span> <span id="selection"></span></summary>
 <div class="tools"><select id="market" aria-label="Market"><option>S&P 500 price</option><option>Nasdaq Composite price</option></select>
 <div id="epochs"></div><label>Through <input type="date" id="end" min="1976-12-20" max="2026-12-18" value="2026-12-18"></label></div>
@@ -48,16 +52,16 @@
 <div class="scrub"><input id="cursor" type="range" min="0" value="0" aria-label="Inspect a trading session"><span id="reading"></span></div>
 <details id="directions"><summary>Sky positions at this close</summary><p id="skyTime"></p><div class="scroll"><table><thead><tr><th>Body</th><th>IAU constellation</th><th>RA (°)</th><th>Dec (°)</th></tr></thead><tbody id="skyRows"></tbody></table></div><p>Apparent directions from Earth’s center, in ICRS axes. Constellations use IAU sky boundaries. The illustrations are decorative.</p></details><details id="layers"><summary>Compare periods or edit chart</summary><div class="flex layerControls"><label><input type="checkbox" checked id="bands"> Condition bands</label><label><input type="checkbox" checked id="dots"> Event markers</label><label><input type="checkbox" id="previous"> Compare prior period</label></div>
 <p id="comparison" hidden></p></details></article>
-<article class="lens"><details id="numbers"><summary>See the numbers</summary><div id="stats"></div></details>
-<div class="flex lower"><a href="#events" id="count"></a><button id="agents">Ask AI about this chart ↗</button><button id="analyze" hidden>Analyze</button></div></article></div>
+<article class="lens"><details id="numbers"><summary>See the numbers</summary><p id="finding"></p><div id="stats"></div></details>
+<details id="chartQuarters"><summary>Compare four periods</summary><p>Average daily return with the pattern minus the return without it, in percentage points.</p><div id="chartQuarterRows"></div></details><div class="flex lower"><a href="#events" id="count"></a><button id="agents">Ask AI about this chart ↗</button><button id="analyze" hidden>Analyze</button></div></article></div>
 <article id="interest">
 <div class="studyTabs"><button id="showMonthly" aria-pressed="true">Monthly outlook</button><button id="showReplay" aria-pressed="false">Replay · 30D – 50Y</button></div>
 <div id="mapRange" hidden role="group" aria-label="Timeline"></div>
 <div class="flex mapFilters"><label id="calendarYear" hidden>Year <select id="mapYear"></select></label><label id="monthDepth">History <select id="forecastDepth"><option value="50">50 years</option><option value="30">30 years</option><option value="20">20 years</option></select></label><label>Market <select id="mapMarket"></select></label><label>Rules <select id="mapMode"><option value="mix">Singles + pairs</option><option value="single">Singles only</option></select></label></div>
 <section id="monthly">
-<h3>2027 · How often did it work?</h3>
-<p>Choose a month. Each tile shows how often the leading pattern finished positive in tests using earlier years only.</p>
-<div id="forecastMonths"></div>
+<h3>Which months beat the index?</h3>
+<p>Choose a month to update the outlook. Each percentage shows how often the top pick beat holding the index for the whole month.</p>
+<div id="forecastMonths"></div><button id="readMonth">Read selected outlook ↑</button>
 <div id="monthlyReport" aria-live="polite"></div>
 <details><summary>How the monthly test works</summary>
 <p>We compare the same calendar month across complete years of data for that month. Each test starts with at least ten earlier occurrences. We use the scheduled sky at the exchange close to identify possible patterns and choose the highest ranked one before scoring the month. Months without a candidate are skipped and shown in the test history.</p>
@@ -80,13 +84,12 @@
 <p>Ranking many possibilities can produce chance findings. These are hypothetical historical results, not investment advice.</p></details>
 </div></article>
 <article id="patterns">
-<p id="context"></p><p id="patternBrief" class="takeaway"></p><details><summary>Compare time periods</summary><div id="strips"></div></details><details id="rankDetails"><summary>See condition rankings</summary>
+<details id="segments"><summary>How did each quarter of the sample compare?</summary><p id="patternBrief"></p><p>Each number is the difference in average daily returns with and without the pattern, in percentage points.</p><div id="quarters"></div></details><details><summary>Compare time periods</summary><p id="context"></p><div id="strips"></div></details><details id="rankDetails"><summary>See condition rankings</summary>
 <div class="flex"><h3>Condition rankings</h3><select id="sort" aria-label="Rank by"><option>Consistency</option><option>Up rate</option><option>Mean return</option><option>Exposure</option></select></div>
 <details><summary>Reading the four periods</summary><p>Compare active and inactive sessions within the same sample. Each block shows the difference in average daily return for one quarter of the sample, oldest first. Green favors active days, pink favors inactive days. Gray means fewer than three sessions on either side.</p></details>
 <div class="scroll"><table><thead><tr><th>Condition</th><th>Active</th><th>Up rate</th><th>Mean</th><th>Gap</th><th>Four periods</th></tr></thead><tbody id="ranks"></tbody></table></div>
 <button id="more">Show more</button></details></article>
-<article id="events"><div class="flex"><h3>Event study</h3><button id="tariff">April 2025 tariff replay ↗</button></div><p id="summary"></p>
-<p class="takeaway" id="eventBrief"></p><details><summary>Compare returns and dates</summary><div id="cross"></div><p id="stock"></p>
+<article id="events"><div class="flex"><h3>Event study</h3><button id="tariff">April 2025 tariff replay ↗</button></div><details id="eventDates"><summary>Compare returns and dates</summary><p id="eventBrief"></p><p id="summary"></p><div id="cross"></div><p id="stock"></p>
 <div class="scroll list"><table><thead><tr><th>Session</th><th>Event</th><th>Condition</th><th>Index move</th></tr></thead><tbody id="rows"></tbody></table></div>
 </details><button id="import">+ Import local events</button></article>
 <article id="symbols">
@@ -95,7 +98,7 @@
 <select id="intersect" aria-label="Cycle comparison"><option>All sessions</option><option>Astrology active</option><option>Overlay events</option><option>Both active</option></select></div>
 <p id="symbolContext"></p>
 <div class="lab"><div id="wheel"></div><div><h3 id="focusName"></h3><p id="readout"></p>
-<details><summary>Compare positions</summary><div class="scroll"><table><thead><tr><th>Position</th><th>Days</th><th>Up rate</th><th>Early gap</th><th>Late gap</th><th>Direction</th></tr></thead><tbody id="cycles"></tbody></table></div></details></div></div>
+<details id="positionTable"><summary>Compare positions</summary><div class="scroll"><table><thead><tr><th>Position</th><th>Days</th><th>Up rate</th><th>Early gap</th><th>Late gap</th><th>Direction</th></tr></thead><tbody id="cycles"></tbody></table></div></details></div></div>
 <p id="mapping"></p>
 <details id="lagPanel"><summary>Fibonacci and golden ratio intervals</summary><div class="flex"><h3>Does direction repeat?</h3><select id="lags" aria-label="Lag sequence"><option>Fibonacci intervals</option><option>Golden ratio powers</option></select></div>
 <details><summary>How the comparison works</summary><p id="lagDetail"></p></details><div class="scroll list"><table><thead><tr><th>Lag</th><th>Pairs</th><th>Same direction</th><th>Expected</th><th>Early gap</th><th>Late gap</th></tr></thead><tbody id="lagRows"></tbody></table></div></details>
@@ -103,7 +106,7 @@
 <p>Gaps compare mean daily returns at one position with the other positions in the same half of the selected sample. Fewer than ten observations at the position in either half is sparse. A repeated sign can occur by chance, especially across many tests. Both halves are historical.</p></details></article>
 <article id="forward">
 <div class="flex"><h3>Forward test</h3><select id="target" aria-label="Forward hypothesis"><option>Astrological condition</option><option>Symbol position</option><option>Both active</option></select><select id="release" aria-label="Forward macro filter"><option value="All">All sessions</option><option>CPI</option><option>Jobs</option><option>Fed</option></select></div>
-<h3 id="forwardTitle"></h3><p id="check"></p><details><summary>Scoring and forecast history</summary><p>The archive ends on December 18, 2026. Only calls logged before the prior close qualify here. The 2026 baskets stay fixed. An active condition calls for an up day. An inactive condition makes no call.</p>
+<h3 id="forwardTitle"></h3><p id="check"></p><details id="records"><summary>Scoring and forecast history</summary><p>The archive ends on December 18, 2026. Only calls logged before the prior close qualify here. The 2026 baskets stay fixed. An active condition calls for an up day. An inactive condition makes no call.</p>
 <div id="scores"></div>
 <div class="scroll list"><table><thead><tr><th>Session</th><th>Issued (UTC)</th><th>Call</th><th>Events</th><th>Outcome</th></tr></thead><tbody id="calls"></tbody></table></div>
 <p id="sources"></p><p>Event filters use published dates and apply to settled sessions only. Missing or delayed releases may change those subsets. A large move is at least 1% in either direction. The comparison covers all logged dates for the selected market, independent of the archive window.</p>

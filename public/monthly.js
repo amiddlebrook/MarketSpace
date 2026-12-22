@@ -1,3 +1,4 @@
+import {explain} from './guide.js'
 // A candidate is known from the astronomical calendar before the month begins.
 // The selection function never receives returns for the month being predicted.
 const phases=new Set(['New Moon','Waxing crescent','First quarter','Waxing gibbous','Full Moon','Waning gibbous','Last quarter','Waning crescent'])
@@ -74,12 +75,21 @@ export function calendar(data,upcoming,market,depth,mixed){
 export function initMonthly(data,upcoming){
  const $=id=>document.getElementById(id)
  let all,month=0,pick=0,key
+ const select=$('quickMonth')
+ months.forEach((name,i)=>select.add(new Option(name+' 2027',i)))
+ select.onchange=()=>{month=+select.value;pick=0;show()}
+ $('readMonth').onclick=()=>{$('decision').focus({preventScroll:true});$('takeaway').scrollIntoView({block:'start',behavior:'instant'})}
  const rate=(hits,n)=>n?Math.round(100*hits/n)+'%':'—'
  function show(){
   const a=all[month],years=a.history.length
+  select.value=String(month)
+  const index=$('mapMarket').value.replace(' price','')
+  const action=!a.n?'Wait for more evidence.':a.pass?'Watch '+a.name+' in the next live test.':a.beats<=a.n/2?'Don’t count on '+a.name+' to beat the index.':'Keep '+a.name+' under review.'
+  const why=a.n?'Each year we picked a pattern using earlier years. It made money in '+a.hits+' of '+a.n+' tests '+(a.beats<a.hits?'but':'and')+' beat holding the '+index+' in '+a.beats+' of '+a.n+'. '+(a.pass?'That clears our historical checks. The next test is still ahead.':a.beats<=a.n/2?'It failed to beat the index at least half the time.':'It missed at least one of the checks for repeatability.'):'No earlier picks could be scored for this month.'
+  explain('interest',index+' · '+a.name+' 2027 · '+years+' years of history',action,why,'Compare the '+a.name+' results by year','monthEvidence')
   $('forecastMonths').replaceChildren(...all.map((x,i)=>{
    const b=document.createElement('button')
-   b.innerHTML=x.name.slice(0,3)+'<b>'+rate(x.hits,x.n)+'</b><small>'+x.hits+'/'+x.n+' up</small>'
+   b.innerHTML=x.name.slice(0,3)+'<b>'+rate(x.beats,x.n)+'</b><small>'+x.beats+'/'+x.n+' wins</small>'
    b.setAttribute('aria-pressed',String(i===month))
    b.onclick=()=>{month=i;pick=0;show()}
    return b
@@ -88,11 +98,12 @@ export function initMonthly(data,upcoming){
   const p=a.picks[pick]
   const report=$('monthlyReport')
   const rows=(values)=>values.slice().reverse().map(t=>'<tr><td>'+t.year+'</td><td>'+(t.name??'—')+'</td><td>'+percent(t.result)+'</td><td>'+percent(t.base)+'</td></tr>').join('')
+  $('readMonth').textContent='Read the '+a.name+' outlook ↑'
   report.innerHTML='<h3>'+title+' · '+(a.pass?'Positive historical signal':'No clear signal')+'</h3>'+
-   '<p>Re-selecting the leader each year, '+a.hits+' of '+a.n+' tests finished positive and '+a.beats+' beat the index. '+(a.n?'Average difference was '+a.edge.toFixed(2)+' percentage points.':'')+'</p>'+
-   '<details><summary>See the '+a.test.length+' test years</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Earlier pick</th><th>Pattern</th><th>Index</th></tr></thead><tbody>'+rows(a.test)+'</tbody></table></div></details>'+
+   '<p>'+(a.n?'The top pick beat the index in '+a.beats+' of '+a.n+' tests. Its average return was '+Math.abs(a.edge).toFixed(2)+' percentage points '+(a.edge>=0?'above':'below')+' the index.':'No completed tests.')+'</p>'+
+   '<details id="monthEvidence"><summary>See the '+a.test.length+' test years</summary><div class="scroll"><table><thead><tr><th>Year</th><th>Pattern chosen before the month</th><th>Pattern</th><th>Index</th></tr></thead><tbody>'+rows(a.test)+'</tbody></table></div></details>'+
    (p?'<label>Ranked patterns <select id="monthPick"></select></label>'+
-    '<p>Appeared in <b>'+p.n+' of '+years+'</b> past '+a.name+'s. Of those, '+p.up+' finished positive and '+p.beats+' beat the index.</p>'+
+    '<p>Appeared in <b>'+p.n+' of '+years+'</b> past occurrences of '+a.name+'. Of those, '+p.up+' finished positive and '+p.beats+' beat the index.</p>'+
     '<p class="futureDates">Projected '+a.name+' dates · '+p.dates.map(d=>+d.slice(-2)).join(', ')+'</p>'+
     '<details><summary>Compare this pattern across '+years+' years</summary><p>Selected using this history. These results include the years used to find the pattern.</p><div class="scroll"><table><thead><tr><th>Year</th><th>Pattern</th><th>Index</th></tr></thead><tbody>'+
     a.history.slice().reverse().map(group=>{
