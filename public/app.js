@@ -32,7 +32,12 @@ function render(){
  $('gain').innerHTML='<b class="'+color(base.gain)+'">'+(ids.length?pct(base.gain):'—')+'</b> <span>'+(ids.length?dates[ids[0]]+' — '+dates[ids.at(-1)]:'No covered sessions')+'</span>'
  $('label').textContent='▥  '+key
  $('count').textContent=marked.length+' event days ↘'
- $('finding').textContent=on.n&&off.n?'The index rose on '+rate(on.up)+' of '+on.n+' matching '+(only?'event ':'')+'days, compared with '+rate(off.up)+' of '+off.n+' other days.':'Choose a longer period to compare active and inactive days.'
+ const name=$('market').value.replace(' price','')
+ $('settingsLabel').textContent='Change study  ·  '+name+'  /  '+epoch+'  /  '+key+(only?'  /  '+layer+' only':'')
+ $('finding').textContent=on.n&&off.n?'With '+key+', the '+name+' rose on '+rate(on.up)+' of '+on.n+(only?' event':'')+' days. Without it, the index rose on '+rate(off.up)+' of '+off.n+' days.':'There are too few matching or comparison days. Try a longer period.'
+ const a=rank(group,key,r)
+ const usable=a.parts.filter(Number.isFinite)
+ $('patternBrief').textContent=usable.length===4?'The average return was higher with '+key+' in '+usable.filter(v=>v>0).length+' of 4 periods.':'There aren’t enough observations to compare all four periods. Try a longer window.'
  $('stats').innerHTML=stat(only?'Active event days':'Active days',on.n+' / '+group.length)+stat('Exposure',rate(on.n/group.length*100))+stat('Mean daily return',pct(on.mean))+stat('Compounded on active days',on.n?pct(on.gain):'—')+stat('Active − inactive',gap(delta))+
  (Math.min(on.n,off.n)<10?'<small>LIMITED SAMPLE</small>':'')
  const context=$('market').value+' · '+epoch+' through '+end+' · '+(only?layer:'All sessions')+' · '+key
@@ -45,6 +50,7 @@ function render(){
  limit=8;table()
  const event=compare(marked,key,r)
  const start=tickers.includes(layer)?(layer==='GOOGL'?'2016':'2007'):layer==='Company filings'?'2007':layer==='Tariff window'?'2025-04':layer==='Local events'?'local file':'2002'
+ $('eventBrief').textContent=marked.length?name+' rose on '+marked.filter(i=>r[i]>0).length+' of '+marked.length+' event days. '+event.on.n+' coincided with '+key+'.':'No events in this window. Choose another event or a longer period.'
  $('summary').textContent=layer+' · '+marked.length+' matching sessions · Coverage from '+start+'. Average daily index return by '+key+' status. Each date counts once.'
  $('cross').innerHTML=card('Event + active',event.on)+card('Event + inactive',event.off)+card('All selected events',stats(marked,r))
  const stock=data.companies.find(c=>c.ticker===layer)
@@ -137,8 +143,8 @@ function draw(){
 for(const id of ['dots','bands','previous'])$(id).onchange=draw
 function setEpoch(e){epoch=e;render()}
 $('epochs').onclick=e=>{if(e.target.matches('button'))setEpoch(e.target.textContent)}
-$('strips').onclick=e=>{const b=e.target.closest('button');if(b){setEpoch(b.dataset.period);location.hash='home'}}
-$('ranks').onclick=e=>{if(e.target.matches('button')){$('condition').value=e.target.textContent;render();location.hash='home'}}
+$('strips').onclick=e=>{const b=e.target.closest('button');if(b){setEpoch(b.dataset.period);go('home')}}
+$('ranks').onclick=e=>{if(e.target.matches('button')){$('condition').value=e.target.textContent;render();go('home')}}
 $('more').onclick=()=>{limit+=25;table()}
 $('sort').onchange=table
 for(const id of ['market','condition','filter','scope','end'])$(id).onchange=()=>{
@@ -150,7 +156,7 @@ function replay(date){
  selectedDay=date
  $('bands').checked=$('dots').checked=true
  $('previous').checked=false
- $('market').selectedIndex=0;$('condition').value='Venus trine Mars';$('end').value='2025-04-11';$('filter').value='Tariff window';$('scope').selectedIndex=0;setEpoch('30D');location.hash='home'
+ $('market').selectedIndex=0;$('condition').value='Venus trine Mars';$('end').value='2025-04-11';$('filter').value='Tariff window';$('scope').selectedIndex=0;setEpoch('30D');go('home')
 }
 $('download').onclick=()=>{
  const a=document.createElement('a')
@@ -179,12 +185,51 @@ $('file').onchange=async e=>{
  e.target.value=''
 }
 let ledger=null,nodeIndex=0
-function nav(){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===(location.hash||'#home')))}
+function currentView(){
+ const v=new URL(location.href).searchParams.get('view')
+ return ['home','study','events','patterns','symbols','forward'].includes(v)?v:'top'
+}
+function showView(moveFocus=false){
+ const view=currentView()
+ document.documentElement.dataset.view=view
+ $('menu').open=false
+ $('settings').open=false
+ document.querySelectorAll('nav a').forEach(a=>{
+  if(a.hash==='#'+view)a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ })
+ if(moveFocus)document.querySelector('main').focus({preventScroll:true})
+ window.scrollTo({top:0,left:0,behavior:'instant'})
+ if(view==='home')draw()
+}
+function go(view){
+ const u=new URL(location.href)
+ u.hash=''
+ if(view==='top')u.searchParams.delete('view')
+ else u.searchParams.set('view',view)
+ if(u.href!==location.href)history.pushState(null,'',u)
+ showView(true)
+}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#menu'))$('menu').open=false
+ const a=e.target.closest('a[href^="#"]')
+ if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+ e.preventDefault()
+ go(a.hash.slice(1))
+})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('menu').open){
+  $('menu').open=false
+  $('menu').querySelector('summary').focus({preventScroll:true})
+ }
+})
+$('done').onclick=()=>{$('settings').open=false;$('settingsLabel').focus({preventScroll:true})}
+window.addEventListener('popstate',()=>showView(true))
+window.addEventListener('pageshow',()=>showView())
 feature(data,replay)
-window.onhashchange=nav;nav()
 $('loading').hidden=true;$('desk').hidden=false;render()
+showView()
 new ResizeObserver(draw).observe(canvas)
-if(['#home','#patterns','#events','#symbols','#forward'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()
 setup(()=>summary)
 
 function renderLab(){
