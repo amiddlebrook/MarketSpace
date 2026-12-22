@@ -10,3 +10,17 @@ if(entry.hash){
  history.replaceState(null,'',entry)
 }
 document.documentElement.dataset.view=viewNames.includes(entry.searchParams.get('view'))?entry.searchParams.get('view'):'top'
+
+const artKey='marketspace.background'
+try {
+ const saved=localStorage.getItem(artKey)
+ if(saved==='soft'||saved==='off')document.documentElement.dataset.art=saved
+}catch{}
+document.addEventListener('DOMContentLoaded',()=>{
+ const choice=document.getElementById('artLevel')
+ choice.value=document.documentElement.dataset.art||'full'
+ choice.addEventListener('change',()=>{
+  document.documentElement.dataset.art=choice.value
+  try{localStorage.setItem(artKey,choice.value)}catch{}
+ })
+})

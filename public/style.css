@@ -213,3 +213,35 @@ html{scroll-padding-top:88px}
  .lead{padding-top:25svh}.entryLinks{gap:12px}.entryLinks a:last-child{padding:10px 8px;font-size:15px}
 }
 @media(max-width:480px){#cover h1{font-size:34px;max-width:145px}#cover{background-position:57% center;min-height:160px}#menu a{letter-spacing:-.2px}}
+
+/* Keep the engraved rim outside the main reading column. */
+body{isolation:isolate}
+#skyArt{
+ position:fixed;inset:74px 0 0;z-index:-1;pointer-events:none;
+ --gutter:max(5vw,calc(50vw - 515px));
+ mask-image:linear-gradient(90deg,#000,#000b calc(var(--gutter) * .65),#0003 var(--gutter),#0001 35%,#0001 65%,#0003 calc(100% - var(--gutter)),#000b calc(100% - var(--gutter) * .65),#000)
+}
+#skyArt img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-aspect-ratio: 3/2){#skyArt img{object-fit:fill}}
+@media(max-aspect-ratio: 1/1){
+ #skyArt{inset:64px 0 calc(75px + env(safe-area-inset-bottom));
+ mask-image:radial-gradient(ellipse closest-side,#0001 55%,#0003 90%,#0009 103%,#000c)}
+}
+html[data-view=top] #skyArt,html[data-art=off] #skyArt{display:none}
+html[data-art=soft] #skyArt{opacity:.36}
+.artChoice{display:inline-flex;align-items:center;gap:10px;margin:8px 0 8px 18px}
+.artChoice select{padding:7px 10px}
+@media(max-width:800px){.artChoice{display:flex;margin:14px 0}}
+@media(forced-colors:active),(prefers-reduced-transparency:reduce){#skyArt,.artChoice{display:none}}
+#mapRange{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+#mapRange button{flex:1 0 auto;min-height:44px;padding:8px 12px}
+#mapRange button[aria-pressed=true]{color:#10151c;background:var(--gold);border-color:var(--gold)}
+#interest [hidden]{display:none}
+.mapFilters{flex-wrap:wrap}
+#yearMap button{min-width:0;overflow-wrap:anywhere}
+#yearMap b{font-size:clamp(13px,1.12vw,16px)}
+@media(max-width:600px){
+ #mapRange{display:grid;grid-template-columns:repeat(5,1fr)}
+ #mapRange button{padding:5px 1px;font-size:13px}
+ #mapRange button:first-child{font-size:12px;line-height:1.15}
+}

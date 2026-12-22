@@ -71,3 +71,15 @@ const changed=yearlyStudy(x,s.flags).top('2025',altered,'mix')
 assert.deepEqual(model.picks.map(a=>a.name),changed.picks.map(a=>a.name))
 assert.equal(replay([0,1,2],new Set([0,2]),[10,80,-10]).balance.toFixed(2),'99.00')
 console.log('Top-ten look-ahead, paired rules and overlap tests passed.')
+import {periods} from './public/interest.js'
+for(const range of ['30D','90D','1Y','3Y','5Y','10Y','20Y','30Y','50Y']){
+ const days=s.windowIds(range,x.dates.at(-1))
+ const groups=periods(days,x.dates,range)
+ assert.deepEqual(groups.flatMap(g=>g[1]),days)
+ const list=historic.top('2026',r,'mix',days)
+ assert.equal(list.picks.length,10)
+ for(const rule of list.picks)assert.equal(rule.n,replay(days,rule.set,r).n)
+ const compounded=groups.reduce((v,[,group])=>v*replay(group,list.any.set,r).balance/100,100)
+ assert.ok(Math.abs(compounded/replay(days,list.any.set,r).balance-1)<1e-10)
+ console.log(range,days.length,groups.length)
+}

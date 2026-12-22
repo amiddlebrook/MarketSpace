@@ -1,7 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="start.js"></script><link rel="icon" href="atlas.webp"><title>MarketSpace · Markets and planetary cycles</title><link rel="stylesheet" href="style.css"></head>
-<body id="top"><a class="skip" href="#home">Skip to market research</a>
+<body id="top">
+<picture id="skyArt" aria-hidden="true">
+ <source media="(max-aspect-ratio: 1/1)" srcset="meridian.webp">
+ <img src="firmament.webp" alt="" fetchpriority="low" decoding="async">
+</picture>
+<a class="skip" href="#home">Skip to market research</a>
 <header><div class="wrap bar">
 <a class="brand" href="#top"><strong><svg width="40" height="40" viewBox="-22 -22 44 44" fill="none" stroke="currentColor"><circle r="14"/><ellipse rx="22" ry="7" transform="rotate(-36)"/><path fill="currentColor" d="M0-18Q1 0 12 0Q1 0 0 18Q-1 0-12 0Q-1 0 0-18"/></svg>MarketSpace</strong></a>
 <nav id="menu" aria-label="Research"><a href="#interest"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/></svg>Of Interest</a><a href="#home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18 M6 15l5-6 4 3 6-8"/></svg>Chart</a><a href="#patterns"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12q3-14 7 0t7 0 6 0 M3 19h18"/></svg>Patterns</a><a href="#events"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 15h3"/></svg>Events</a><a href="#symbols"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0 M12 3l8 13H4z"/></svg>Cycles</a><a href="#forward"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 20h18 M6 16v-5 M12 16V5 M18 16V9"/></svg>Results</a></nav><a class="returnHome" href="#top">Home</a></div></header>
@@ -49,17 +54,19 @@
 <article class="lens"><details id="numbers"><summary>See the numbers</summary><div id="stats"></div></details>
 <div class="flex lower"><a href="#events" id="count"></a><button id="agents">Ask AI about this chart ↗</button><button id="analyze" hidden>Analyze</button></div></article></div>
 <article id="interest">
-<div class="flex mapFilters"><label>Year <select id="mapYear"></select></label><label>Market <select id="mapMarket"></select></label><label>Rules <select id="mapMode"><option value="mix">Singles + pairs</option><option value="single">Singles only</option></select></label></div>
+<div id="mapRange" role="group" aria-label="Timeline"></div>
+<div class="flex mapFilters"><label id="calendarYear">Year <select id="mapYear"></select></label><label>Market <select id="mapMarket"></select></label><label>Rules <select id="mapMode"><option value="mix">Singles + pairs</option><option value="single">Singles only</option></select></label></div>
 <p id="rankYear"></p>
-<div class="mapLayout"><div><h3>Top 10 patterns</h3><p>Choose one to inspect its year.</p><div id="annualPicks"></div></div>
+<div class="mapLayout"><div><h3>Top 10 patterns</h3><p>Choose a pattern to see when it was active.</p><div id="annualPicks"></div></div>
 <div class="mapReport" aria-live="polite"><h3 id="annualTitle" tabindex="-1"></h3><div id="annualResult"></div><p id="annualNote"></p><p id="annualDetail"></p>
 <div id="yearMap"></div><p id="monthTitle"></p><div id="monthDays"></div>
 </div></div>
 <details id="annualHistory"><summary>Yearly outcomes since 2002</summary><p id="yearInfo"></p>
 <div class="scroll"><table><thead><tr><th>Year</th><th>Days</th><th>Rule return</th><th>From $100</th><th>Index</th><th>Drawdown</th></tr></thead><tbody id="yearRows"></tbody></table></div></details>
 <details><summary>Exactly how the replay works</summary>
-<p>Every year starts with information through the previous December. From December 1976 onward, each eligible rule needs 100 prior active sessions. We average its ranks for compounded growth and percentage of up days, breaking ties by growth. The mixed list reserves up to two slots for pairs among the leading 20 singles. Both conditions must hold together on at least 40 prior dates. Pairs are ranked separately using the same criteria.</p>
-<p>For each highlighted date the simulation applies the price return from the preceding market close to that date’s close. Cash earns zero on all other dates. Overlapping rules count once. Monthly returns compound to the annual result. The model assumes the astronomical calendar is known in advance and excludes dividends, taxes, trading costs and slippage.</p>
+<p>Calendar year replay starts with information through the previous December. From December 1976 onward, each eligible rule needs 100 prior active sessions. We average its ranks for compounded growth and percentage of up days, breaking ties by growth. The mixed list reserves up to two slots for pairs among the leading 20 singles. Both conditions must hold together on at least 40 prior dates. Pairs are ranked separately using the same criteria.</p>
+<p>For each highlighted date the simulation applies the price return from the preceding market close to that date’s close. Cash earns zero on all other dates. Overlapping rules count once. Period returns compound to the total result. The model assumes the astronomical calendar is known in advance and excludes dividends, taxes, trading costs and slippage.</p>
+<p>Rolling timelines end at the latest archived close. They rank and measure patterns over the same dates, so they describe history only. Singles need 20% of sessions (up to 100), pairs need 10% (up to 40). Both thresholds round up. Short windows can be dominated by a few dates.</p>
 <p>Ranking many possibilities can produce chance findings. These are hypothetical historical results, not investment advice.</p></details>
 </article>
 <article id="patterns">
@@ -91,7 +98,7 @@
 <div class="scroll list"><table><thead><tr><th>Session</th><th>Issued (UTC)</th><th>Call</th><th>Events</th><th>Outcome</th></tr></thead><tbody id="calls"></tbody></table></div>
 <p id="sources"></p><p>Event filters use published dates and apply to settled sessions only. Missing or delayed releases may change those subsets. A large move is at least 1% in either direction. The comparison covers all logged dates for the selected market, independent of the archive window.</p>
 <a href="forward.json">Inspect forecast records ↗</a></details></article>
-<div id="nextSection"><a id="nextLink" href="#patterns"></a></div></div><footer>MarketSpace &nbsp; · &nbsp; Historical research through Dec 18, 2026 &nbsp; · &nbsp; <a href="sources.csv">Sources ↓</a></footer></div></main>
+<div id="nextSection"><a id="nextLink" href="#patterns"></a></div></div><footer>MarketSpace &nbsp; · &nbsp; Historical research through Dec 18, 2026 &nbsp; · &nbsp; <a href="sources.csv">Sources ↓</a><label class="artChoice">Background art <select id="artLevel"><option value="full">Full</option><option value="soft">Subtle</option><option value="off">Off</option></select></label></footer></div></main>
 <dialog id="artDialog"><form method="dialog"><button>Close ×</button></form><img id="artImage" alt=""><p id="artName"></p></dialog>
 <dialog id="guide"><form method="dialog"><button>Close ×</button></form><h2>Study guide</h2>
 <p>The comparison line uses the same number of immediately preceding trading sessions, with both periods starting at zero. The slider shows individual closes. You can hide the event markers and condition bands without changing the sample.</p><p>Active-day growth compounds matching returns with idle cash at zero. Each point compounds index price returns from the previous close. Dividends, fees and slippage are excluded. Gold bands mark matching sessions at the New York close. Select a day on the chart to inspect it. Change the end date to replay history.</p>

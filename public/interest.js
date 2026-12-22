@@ -15,16 +15,17 @@ export function yearlyStudy(data,flags){
  dates.forEach((d,i)=>(years[d.slice(0,4)]??=[]).push(i))
  const singles=Object.keys(data.g).filter(k=>!k.includes(' in ')).map(name=>({name,set:flags[name]}))
  const cache=new Map()
- function top(year,r,mode){
+ function top(year,r,mode,window=null){
   if(!years[year])throw Error('Missing year')
-  const id=Object.keys(data.m).find(k=>data.m[k]===r)+'-'+year+'-'+mode
+  const first=window?.[0]??0, cutoff=window?window.at(-1)+1:years[year][0]
+  const id=first+'-'+cutoff+'-'+Object.keys(data.m).find(k=>data.m[k]===r)+'-'+year+'-'+mode
   if(cache.has(id))return cache.get(id)
-  const cutoff=years[year][0]
+  const included=i=>i>=first&&i<cutoff
   function rank(list,min){
    const pool=[]
    for(const item of list){
     let n=0,up=0,log=0
-    for(const i of item.set)if(i<cutoff){n++;up+=r[i]>0;log+=Math.log1p(r[i]/100)}
+    for(const i of item.set)if(included(i)){n++;up+=r[i]>0;log+=Math.log1p(r[i]/100)}
     if(n>=min)pool.push({...item,n,rate:up/n,log,score:0})
    }
    for(const key of ['rate','log']){
@@ -38,13 +39,13 @@ export function yearlyStudy(data,flags){
    }
    return pool.sort((a,b)=>b.score-a.score||b.log-a.log||a.name.localeCompare(b.name))
   }
-  const ranked=rank(singles,100),pairs=[]
+  const ranked=rank(singles,window?Math.min(100,Math.ceil(window.length/5)):100),pairs=[]
   for(const [i,a] of ranked.slice(0,20).entries())for(const b of ranked.slice(i+1,20)){
    const set=new Set([...a.set].filter(d=>b.set.has(d)))
-   const n=[...set].filter(d=>d<cutoff).length
+   const n=[...set].filter(included).length
    if(n<Math.min(a.n,b.n))pairs.push({name:a.name+' AND '+b.name,set})
   }
-  const best=rank(pairs,40).slice(0,mode==='single'?0:mode==='pair'?10:2)
+  const best=rank(pairs,window?Math.min(40,Math.ceil(window.length/10)):40).slice(0,mode==='single'?0:mode==='pair'?10:2)
   const picks=mode==='pair'?best:[...ranked.slice(0,10-best.length),...best]
   const any={name:'Any of the ten',set:new Set(picks.flatMap(p=>[...p.set]))}
   const result={picks,any}
@@ -54,23 +55,51 @@ export function yearlyStudy(data,flags){
  return {years,top}
 }
 
-export function initInterest(data,flags){
+export function periods(days,dates,range){
+ const groups=new Map()
+ for(const i of days){
+  const d=dates[i],month=months[+d.slice(5,7)-1]
+  let label=d.slice(0,4)
+  if(range==='calendar')label=month
+  else if(range.endsWith('D')){
+   const monday=new Date(d)
+   monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7)
+   label=months[monday.getUTCMonth()]+' '+monday.getUTCDate()
+  }else if(range==='1Y')label=month+' ’'+d.slice(2,4)
+  if(!groups.has(label))groups.set(label,[])
+  groups.get(label).push(i)
+ }
+ return [...groups]
+}
+
+export function initInterest(data,flags,epochs,windowIds){
  const $=id=>document.getElementById(id)
  const {years,top}=yearlyStudy(data,flags),tested=Object.keys(years).filter(y=>+y>=2002).reverse()
  for(const y of tested)$('mapYear').add(new Option(y==='2026'?'2026 · partial':y,y))
  for(const name of Object.keys(data.m))$('mapMarket').add(new Option(name,name))
- let choice=-1
+ let choice=-1,range='calendar'
+ for(const key of ['calendar',...epochs]){
+  const b=document.createElement('button')
+  b.textContent=key==='calendar'?'Calendar year':key
+  b.dataset.range=key
+  b.onclick=()=>{range=key;choice=-1;render()}
+  $('mapRange').append(b)
+ }
  function render(){
-  const year=$('mapYear').value, market=$('mapMarket').value,r=data.m[market],days=years[year],mode=$('mapMode').value
-  const {picks,any}=top(year,r,mode)
+  const year=$('mapYear').value, market=$('mapMarket').value,r=data.m[market],annual=range==='calendar',days=annual?years[year]:windowIds(range,data.dates.at(-1)),mode=$('mapMode').value
+  for(const b of $('mapRange').children)b.setAttribute('aria-pressed',String(b.dataset.range===range))
+  $('calendarYear').hidden=!annual
+  $('annualHistory').hidden=!annual
+  const {picks,any}=top(year,r,mode,annual?null:days)
+  const span=dates(days[0])+' – '+dates(days.at(-1))
   const selected=picks[choice]||any
   const outcome=replay(days,selected.set,r),hold=replay(days,new Set(days),r)
   $('annualTitle').textContent=selected.name
   $('annualResult').textContent=money(outcome.balance)
   $('annualResult').className=outcome.gain>=0?'pos':'neg'
-  $('annualNote').textContent='From $100 during '+year+(year==='2026'?' through Dec 18':'')+'. Holding the index ended at '+money(hold.balance)+'.'
+  $('annualNote').textContent='From $100 during '+span+'. Holding the index ended at '+money(hold.balance)+'.'
   $('annualDetail').textContent=outcome.n+' active days of '+days.length+' · '+outcome.up+' up · '+pct(outcome.dd)+' worst drawdown'
-  $('rankYear').textContent='Ranked through '+(+year-1)+' · Outcomes in '+year
+  $('rankYear').textContent=annual?'Ranked through '+(+year-1)+' · Outcomes in '+year:range+' · '+span+' · Ranked and measured on the same dates. Historical comparison only.'
   $('annualPicks').replaceChildren()
   for(const [i,p] of [any,...picks].entries()){
    const b=document.createElement('button'),a=replay(days,p.set,r)
@@ -81,26 +110,30 @@ export function initInterest(data,flags){
   }
   $('yearMap').replaceChildren()
   $('monthDays').replaceChildren()
-  $('monthTitle').textContent='Select a month to see the exact dates.'
-  months.forEach((label,j)=>{
-   const sessions=days.filter(i=>Number(dates(i).slice(5,7))===j+1)
+  const unit=range.endsWith('D')?'week':annual||range==='1Y'?'month':'year'
+  $('monthTitle').textContent='Select a '+unit+' to see the exact dates.'+(unit==='week'?' Weeks start Monday.':'')
+  const groups=periods(days,data.dates,range)
+  if(!annual)$('monthTitle').textContent+=' Edge periods include only dates in range.'
+  groups.forEach(([label,sessions])=>{
    const a=replay(sessions,selected.set,r),b=document.createElement('button')
+   b.title=dates(sessions[0])+' – '+dates(sessions.at(-1))
    b.className=!a.n?'idle':a.gain<0?'down':'up'
    b.innerHTML=label+'<b>'+(a.n?pct(a.gain):'—')+'</b><span>'+a.n+' days</span>'
    b.onclick=()=>{
     for(const item of $('yearMap').children)item.setAttribute('aria-pressed',String(item===b))
-    $('monthTitle').textContent=label+' '+year+' · '+a.n+' active sessions'
+    $('monthTitle').textContent=dates(sessions[0])+' – '+dates(sessions.at(-1))+' · '+a.n+' active sessions'
     $('monthDays').replaceChildren()
     for(const i of sessions){
      const active=selected.set.has(i),row=document.createElement('div')
      row.className=active?'activeDate':'inactiveDate'
-     row.textContent=dates(i)+(active?'  ·  Active  ·  '+pct(r[i])+'  ·  From '+dates(i-1)+' close':'  ·  Cash')
+     row.textContent=dates(i)+(active?'  ·  Active  ·  '+pct(r[i])+(i?'  ·  From '+dates(i-1)+' close':'  ·  From prior close'):'  ·  Cash')
      $('monthDays').append(row)
     }
    }
    $('yearMap').append(b)
   })
   function dates(i){return data.dates[i]}
+  if(!annual)return
   $('yearRows').replaceChildren()
   for(const y of tested){
    const rule=choice===-1?top(y,r,mode).any:selected
