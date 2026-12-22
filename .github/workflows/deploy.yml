@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     outputs:
+      sky: ${{ steps.sky.outputs.hash }}
       revision: ${{ steps.source.outputs.sha }}
     steps:
       - uses: actions/checkout@v5
@@ -26,6 +27,17 @@ jobs:
           persist-credentials: false
       - id: source
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build IAU position archive
+        id: sky
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python -m pip install -q -r sky-requirements.txt
+          python -B sky.py
+          echo "hash=$(gzip -dc public/sky.bin | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -72,9 +84,22 @@ jobs:
         with:
           ref: ${{ needs.verify.outputs.revision }}
           persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build IAU position archive
+        id: sky
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python -m pip install -q -r sky-requirements.txt
+          python -B sky.py
+          echo "hash=$(gzip -dc public/sky.bin | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Verify matching data
+        run: test "${{ steps.sky.outputs.hash }}" = "${{ needs.verify.outputs.sky }}"
       - name: Publish static assets and verify revision
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

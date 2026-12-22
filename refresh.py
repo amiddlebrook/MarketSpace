@@ -104,6 +104,7 @@ def cycle_tags(index):
 
 
 def main():
+    from sky import sky_tags
     import exchange_calendars as ec
     archive = json.loads(gzip.decompress((PUBLIC/'archive.bin').read_bytes()))
     ledger = json.loads(LEDGER.read_text())
@@ -134,7 +135,7 @@ def main():
         index = len(archive['dates']) + len(cal.sessions_in_range('2026-12-21',day)) - 1
         positions = cycle_tags(index)
         rows.append({'date':day,'issued':now.isoformat(),'prior':prior.isoformat(),'close':close.isoformat(),
-                     'active':conditions(prior,close,archive['g'])+positions,'events':[],'results':{}})
+                     'active':conditions(prior,close,archive['g'])+positions+sky_tags(close),'events':[],'results':{}})
     rows.sort(key=lambda row:row['date'])
     status = {}
     for market, series in MARKETS.items():

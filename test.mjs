@@ -59,3 +59,15 @@ for(const map of maps){
  assert.ok(positionKey(map,0).endsWith('-0'))
 }
 console.log('Enneagram paths, octave, golden phase and directional lag tests passed.')
+import {yearlyStudy,replay} from './public/interest.js'
+const historic=yearlyStudy(x,s.flags)
+const model=historic.top('2025',r,'mix')
+assert.equal(model.picks.length,10)
+assert.ok(model.picks.some(p=>p.name.includes(' AND ')))
+const yearIds=historic.years['2025']
+assert.equal(replay(yearIds,model.any.set,r).n,yearIds.filter(i=>model.picks.some(p=>p.set.has(i))).length)
+const altered=r.map((v,i)=>i<yearIds[0]?v:-v)
+const changed=yearlyStudy(x,s.flags).top('2025',altered,'mix')
+assert.deepEqual(model.picks.map(a=>a.name),changed.picks.map(a=>a.name))
+assert.equal(replay([0,1,2],new Set([0,2]),[10,80,-10]).balance.toFixed(2),'99.00')
+console.log('Top-ten look-ahead, paired rules and overlap tests passed.')

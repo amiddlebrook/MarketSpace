@@ -1,3 +1,4 @@
+import {initInterest} from './interest.js'
 import {feature} from './feature.js'
 import {maps,diagram,splitCycles,lagStudy,fib,golden,positionKey} from './symbols.js'
 import {score} from './forward.js'
@@ -6,12 +7,25 @@ import {setup} from './agents.js'
 const $=id=>document.getElementById(id)
 const data=await fetch('archive.bin').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()).catch(e=>{$('loading').textContent='Archive unavailable. Reload in a current browser.';throw e})
 const {dates,m,events}=data
+const sky=await fetch('sky.bin').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()).catch(e=>{$('loading').textContent='Position archive unavailable. Reload to retry.';throw e})
+if(sky.days.length!==dates.length||sky.days.some((d,i)=>d!==dates[i]))throw Error('Misaligned sky dates')
+const legacy=Object.keys(data.g).filter(k=>k.includes(' in '))
+for(const [body,rows] of Object.entries(sky.positions))rows.forEach(([name],i)=>{
+ const label=body+' · '+name
+ ;(data.g[label]??=[]).push(i)
+})
+const researchKeys=Object.keys(data.g).filter(k=>!legacy.includes(k))
+let interestReady=false
 const {flags,tickers,tags,matches,windowIds,sample,stats,compare,rank}=study(data)
 const epochs=['30D','90D','1Y','3Y','5Y','10Y','20Y','30Y','50Y']
 const pct=(v,unit='%',sign=true)=>Number.isFinite(v)?(sign&&v>0?'+':'')+v.toFixed(2)+unit:'—'
 const rate=v=>pct(v,'%',false),gap=v=>pct(v,' pp'),color=v=>v>0?'pos':v<0?'neg':''
 const add=(id,list)=>list.forEach(k=>$(id).add(new Option(k,k)))
-add('condition',['Accuracy top 10','Combined top 10',...Object.keys(data.g).sort()])
+for(const [label,keys] of [['IAU constellations',researchKeys.filter(k=>k.includes(' · '))],['Phases, motion and aspects',researchKeys.filter(k=>!k.includes(' · '))],['Original study · tropical sectors',[...legacy,'Accuracy top 10','Combined top 10']]]){
+ const group=document.createElement('optgroup');group.label=label
+ for(const k of keys.sort())group.append(new Option(label.startsWith('Original')?'Original · '+k:k,k))
+ $('condition').append(group)
+}
 add('filter',['All releases','Macro','CPI','Jobs','Fed','High geopolitical risk','Tariff window','Company filings',...tickers])
 $('condition').value='Full Moon'
 let epoch='1Y',ids,r,key,layer,marked,rankings,limit,summary,custom=new Map()
@@ -33,7 +47,7 @@ function render(){
  $('label').textContent='▥  '+key
  $('count').textContent=marked.length+' event days ↘'
  const name=$('market').value.replace(' price','')
- $('settingsLabel').textContent='Change study  ·  '+name+'  /  '+epoch+'  /  '+key+(only?'  /  '+layer+' only':'')
+ $('selection').textContent=name+'  /  '+epoch+'  /  '+key+(only?'  /  '+layer+' only':'')
  $('finding').textContent=on.n&&off.n?'With '+key+', the '+name+' rose on '+rate(on.up)+' of '+on.n+(only?' event':'')+' days. Without it, the index rose on '+rate(off.up)+' of '+off.n+' days.':'There are too few matching or comparison days. Try a longer period.'
  const a=rank(group,key,r)
  const usable=a.parts.filter(Number.isFinite)
@@ -46,7 +60,7 @@ function render(){
   const a=compare(subset(windowIds(e,end),key,only),key,r)
   return '<button data-period="'+e+'">'+e+'<b class="'+color(a.gap)+'">'+gap(a.gap)+'</b><span>'+a.on.n+' active</span></button>'
  }).join('')
- rankings=Object.keys(data.g).map(k=>rank(group,k,r)).filter(a=>a.on.n&&a.off.n)
+ rankings=researchKeys.map(k=>rank(group,k,r)).filter(a=>a.on.n&&a.off.n)
  limit=8;table()
  const event=compare(marked,key,r)
  const start=tickers.includes(layer)?(layer==='GOOGL'?'2016':'2007'):layer==='Company filings'?'2007':layer==='Tariff window'?'2025-04':layer==='Local events'?'local file':'2002'
@@ -128,6 +142,12 @@ function draw(){
    tip.textContent=message+'\n'+detail
    return
   }
+  $('skyTime').textContent=dates[i]+' · '+sky.utc[i]+' UTC · New York exchange close'
+  $('skyRows').replaceChildren()
+  for(const [body,rows] of Object.entries(sky.positions)){
+   const [name,ra,dec]=rows[i],row=$('skyRows').insertRow()
+   for(const v of [body,name,ra.toFixed(4),dec.toFixed(4)])row.insertCell().textContent=v
+  }
   selectedDay=dates[i];cursor.value=j;cursor.setAttribute('aria-valuetext',message+' '+detail)
   $('reading').textContent=message+'\n'+detail
   canvas.parentElement.style.setProperty('--marker',x(j+1)+'px')
@@ -185,14 +205,48 @@ $('file').onchange=async e=>{
  e.target.value=''
 }
 let ledger=null,nodeIndex=0
+const sections={
+ top:['Home'], study:['April study'],
+ interest:['Of Interest','interest','Athena beneath the zodiac','Select a year to replay the ten patterns ranked using earlier years.','Open the market chart'],
+ home:['Market chart','chart','Saturn and its rings','Explore daily market moves alongside planetary alignments.','Compare patterns'],
+ patterns:['Patterns','apollo','Apollo and the zodiac','See if a pattern held up across different time periods.','Check world events'],
+ events:['Events','events','Earth and the golden armillary sphere','Compare the market on announcement days with and without the selected alignment.','Explore cycles'],
+ symbols:['Cycles','cycles','Selene beneath the zodiac','Select a point on the diagram to see how returns changed over time.','Check forward test results'],
+ forward:['Results','atlas','Moon and Earth beneath the zodiac','Track how often advance predictions matched the market.','See the top 10 patterns']
+}
+const research=Object.keys(sections).slice(2)
+function sectionHeader(view){
+ const [name,art,caption,purpose,next]=sections[view]
+ document.title='MarketSpace · '+name
+ if(!art)return
+ const index=research.indexOf(view)
+ $('sectionNumber').textContent='0'+(index+1)+'  /  06'
+ $('sectionTitle').textContent=name
+ $('purpose').textContent=purpose
+ $('cover').style.backgroundImage='linear-gradient(90deg,#070d17df,transparent 65%),url('+art+'.webp)'
+ $('artOpen').onclick=()=>{
+  $('artImage').src=art+'.webp'
+  $('artImage').alt=caption
+  $('artName').textContent=caption
+  $('artDialog').showModal()
+ }
+ const previous=history.state?.previous
+ const back=Object.hasOwn(sections,previous)?previous:'top'
+ $('priorView').href='#'+back
+ $('priorView').textContent='← '+sections[back][0]
+ $('nextLink').href='#'+research[(index+1)%research.length]
+ $('nextLink').textContent=next+'  →'
+}
+$('artDialog').onclick=e=>{if(e.target===$('artDialog'))$('artDialog').close()}
 function currentView(){
  const v=new URL(location.href).searchParams.get('view')
- return ['home','study','events','patterns','symbols','forward'].includes(v)?v:'top'
+ return ['interest','home','study','events','patterns','symbols','forward'].includes(v)?v:'top'
 }
 function showView(moveFocus=false){
  const view=currentView()
  document.documentElement.dataset.view=view
- $('menu').open=false
+ sectionHeader(view)
+ if(view==='interest'&&!interestReady){initInterest(data,flags);interestReady=true}
  $('settings').open=false
  document.querySelectorAll('nav a').forEach(a=>{
   if(a.hash==='#'+view)a.setAttribute('aria-current','page')
@@ -207,21 +261,15 @@ function go(view){
  u.hash=''
  if(view==='top')u.searchParams.delete('view')
  else u.searchParams.set('view',view)
- if(u.href!==location.href)history.pushState(null,'',u)
+ if(u.href!==location.href)history.pushState({previous:currentView()},'',u)
  showView(true)
 }
 document.addEventListener('click',e=>{
- if(!e.target.closest('#menu'))$('menu').open=false
  const a=e.target.closest('a[href^="#"]')
  if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
  e.preventDefault()
- go(a.hash.slice(1))
-})
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&$('menu').open){
-  $('menu').open=false
-  $('menu').querySelector('summary').focus({preventScroll:true})
- }
+ if(a.id==='priorView'&&history.state?.previous===a.hash.slice(1))history.back()
+ else go(a.hash.slice(1))
 })
 $('done').onclick=()=>{$('settings').open=false;$('settingsLabel').focus({preventScroll:true})}
 window.addEventListener('popstate',()=>showView(true))

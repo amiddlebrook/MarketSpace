@@ -108,11 +108,6 @@ html:not([data-view=patterns]) #patterns,html:not([data-view=events]) #events,
 html:not([data-view=symbols]) #symbols,html:not([data-view=forward]) #forward{display:none!important}
 header{position:relative;z-index:10}
 .bar{height:74px;padding:0;flex-wrap:nowrap}
-#menu{position:relative}
-#menu summary{font-size:16px;color:var(--gold);padding:10px 0}
-#menu nav{position:absolute;top:100%;right:0;display:grid;background:#101925;border:1px solid var(--line);width:min(270px,85vw);height:auto;gap:0;padding:9px;box-shadow:0 18px 48px #0006}
-#menu nav a{display:block;padding:12px 18px;font-size:17px;border:0;color:#eee9df}
-#menu nav a:hover,#menu nav a[aria-current]{color:var(--gold);background:#ffffff0a}
 .feature{min-height:calc(100svh - 74px);display:flex;align-items:center;background:linear-gradient(90deg,#080d15f7 3%,#080d15cc 31%,#080d1520 74%),linear-gradient(0deg,#080d1588,transparent 34%),url(atlas.webp) 55% center/cover}
 .lead{padding:60px 0}.lead p{max-width:min(43vw,455px);color:#ece9e1;line-height:1.65;font-size:clamp(18px,1.4vw,21px)}
 .lead h1{font-size:clamp(60px,6.15vw,102px)}
@@ -162,3 +157,59 @@ footer{margin-top:40px;padding:10px 0 0}
  .choices label{max-width:100%}.choices select{max-width:100%}
  .legend{gap:10px}.grid #reading{font-size:14px}
 }
+
+header{position:sticky;top:0;background:#0b1018f7;z-index:12}
+html{scroll-padding-top:88px}
+#menu{display:flex;align-items:stretch;justify-content:space-between;gap:clamp(12px,2vw,32px);height:100%;width:auto;order:0;overflow:visible}
+#menu a{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;color:#c2cbd7;font-size:15px}
+#menu svg{color:inherit;width:19px}
+#menu a[aria-current],#menu a:hover{color:var(--gold);border-color:var(--gold)}
+.returnHome{font-size:15px}
+.entryLinks{display:flex;align-items:center;flex-wrap:wrap;gap:18px 26px}
+.entryLinks a:last-child{font-size:16px;background:#090f19cf;padding:10px 15px;border:1px solid #e5c49566;border-radius:4px}
+.returnHome,html:not([data-view=interest]) #interest,html[data-view=interest] #settings{display:none}
+#cover{display:flex;align-items:center;justify-content:space-between;padding:4%;min-height:clamp(176px,23vw,266px);background-position:50% 48%;background-size:cover;position:relative}
+#cover h1{font-size:clamp(40px,5vw,72px);max-width:9em}
+#artOpen{position:absolute;bottom:12px;right:12px;background:#08101ac9;font-size:23px;padding:5px 13px}
+#artDialog{width:min(96vw,1800px);padding:10px}
+#artDialog img{width:100%;max-height:76vh;object-fit:contain}
+#artDialog form{margin-bottom:8px}#artDialog p{margin:5px 10px}
+#purpose{margin:18px 0;font-size:18px}#settingsLabel span:first-child{font-weight:600;margin-right:16px}
+#selection{color:var(--dim);font-size:15px}
+#nextSection{text-align:right;margin-top:40px}
+#nextLink{display:inline-block;padding:13px 18px;border:1px solid #dcb87882;border-radius:5px}
+#nextLink:hover,#annualPicks button:hover{background:#222932}
+#desk>article#interest{margin-top:18px}
+.mapFilters{justify-content:flex-start}.mapFilters label{font-size:15px}
+.mapFilters select{margin-left:7px}
+.mapLayout{display:grid;grid-template-columns:1fr 1.2fr;gap:5%}
+.mapLayout>div{min-width:0}
+#annualPicks button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:6px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 7px;background:transparent;font-size:16px}
+#annualPicks button[aria-pressed=true]{background:#29261f;color:var(--gold);box-shadow:inset 2px 0 var(--gold)}
+#annualPicks button span:first-child{font-size:13px;color:var(--dim)}
+#annualResult{font:52px Georgia;margin:15px 0 6px}
+#annualDetail,#rankYear,#monthTitle{color:var(--dim);font-size:15px}
+#yearMap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#yearMap button{padding:10px 3px;font-size:15px;border:1px solid transparent;text-align:center}
+#yearMap button.up{background:#16332f;color:#afeddb}#yearMap button.down{background:#392328;color:#ffbab1}
+#yearMap button.idle{color:var(--dim)}
+#yearMap button:hover,#yearMap button[aria-pressed=true]{border-color:var(--gold)}
+#yearMap b,#yearMap span{display:block}#yearMap span{font-size:13px}
+#monthDays{max-height:240px;overflow:auto;font-size:15px}
+#monthDays div{padding:7px;border-bottom:1px solid var(--line)}
+.activeDate{color:var(--gold)}.inactiveDate{color:var(--dim)}
+@media(max-width:1120px){#menu a{font-size:14px}#menu svg{display:none}.bar{height:64px}}
+@media(max-width:880px){
+ .returnHome{display:block}html[data-view=top] .returnHome{display:none}
+ #menu{position:fixed;bottom:0;left:0;right:0;width:100%;height:auto;padding-bottom:env(safe-area-inset-bottom);background:#0c131efa;display:grid;grid-template-columns:1.22fr .85fr 1fr .9fr .9fr .95fr;gap:0;border-top:1px solid var(--line)}
+ #menu a{height:66px;flex-direction:column;font-size:clamp(11px,3vw,14px);gap:2px;border-bottom:0;border-top:2px solid transparent}
+ #menu a[aria-current]{background:#ffffff08}#menu svg{display:block;width:21px}
+ body{padding-bottom:calc(75px + env(safe-area-inset-bottom))}html{scroll-padding-bottom:88px}
+ .feature{min-height:calc(100svh - 139px)}
+ .mapLayout{display:block}.mapReport{margin-top:24px}
+ #yearMap{grid-template-columns:repeat(3,1fr)}#cover{background-position:56% center}
+ .mapFilters label{display:flex;align-items:center;justify-content:space-between;width:100%}
+ #annualTitle{scroll-margin-top:20px}
+ .lead{padding-top:25svh}.entryLinks{gap:12px}.entryLinks a:last-child{padding:10px 8px;font-size:15px}
+}
+@media(max-width:480px){#cover h1{font-size:34px;max-width:145px}#cover{background-position:57% center;min-height:160px}#menu a{letter-spacing:-.2px}}
