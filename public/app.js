@@ -1,0 +1,145 @@
+import {study} from './engine.js'
+import {setup} from './agents.js'
+const $=id=>document.getElementById(id)
+const data=await fetch('archive.bin').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()).catch(e=>{$('loading').textContent='Archive unavailable. Reload in a current browser.';throw e})
+const {dates,m,events}=data
+const {flags,tickers,tags,matches,windowIds,sample,stats,compare,rank}=study(data)
+const epochs=['30D','90D','1Y','3Y','5Y','10Y','20Y','30Y','50Y']
+const pct=(v,unit='%',sign=true)=>Number.isFinite(v)?(sign&&v>0?'+':'')+v.toFixed(2)+unit:'—'
+const rate=v=>pct(v,'%',false),gap=v=>pct(v,' pp'),color=v=>v>0?'pos':v<0?'neg':''
+const add=(id,list)=>list.forEach(k=>$(id).add(new Option(k,k)))
+add('condition',['Accuracy top 10','Combined top 10',...Object.keys(data.g).sort()])
+add('filter',['All releases','Macro','CPI','Jobs','Fed','High geopolitical risk','Tariff window','Company filings',...tickers])
+$('condition').value='Full Moon'
+let epoch='1Y',ids,r,key,layer,marked,rankings,limit,summary,custom=new Map()
+const local=i=>custom.has(dates[i])
+const isEvent=i=>layer==='Local events'?local(i):matches(i,layer)
+const subset=(list,k,only)=>sample(list,k).filter(i=>!only||isEvent(i))
+const labels=i=>layer==='Local events'?custom.get(dates[i])||'':tags(i).join(' · ')
+const stat=(s,v)=>'<div class="flex stat">'+s+'<b>'+v+'</b></div>'
+const card=(title,a)=>'<div>'+title+'<b class="'+color(a.mean)+'">'+pct(a.mean)+'</b><span>'+a.n+' days · '+rate(a.up)+' up</span></div>'
+function render(){
+ key=$('condition').value;layer=$('filter').value;r=m[$('market').value]
+ const end=$('end').value,only=$('scope').selectedIndex===1
+ const raw=windowIds(epoch,end)
+ ids=sample(raw,key);marked=ids.filter(isEvent)
+ const group=only?marked:ids
+ const {on,off,gap:delta}=compare(group,key,r),base=stats(ids,r)
+ $('epochs').innerHTML=epochs.map(e=>'<button class="'+(epoch===e?'on':'')+'">'+e+'</button>').join('')
+ $('gain').innerHTML='<b class="'+color(base.gain)+'">'+(ids.length?pct(base.gain):'—')+'</b> <span>'+(ids.length?dates[ids[0]]+' — '+dates[ids.at(-1)]:'No covered sessions')+'</span>'
+ $('label').textContent='▥  '+key
+ $('count').textContent=marked.length+' event days ↘'
+ $('stats').innerHTML='<div class="ring" style="--v:'+(on.up||0)+'%">'+rate(on.up)+'<span>Up sessions</span></div>'+
+ stat(only?'Active event days':'Active days',on.n+' / '+group.length)+stat('Exposure',rate(on.n/group.length*100))+stat('Mean daily return',pct(on.mean))+stat('Compounded on active days',on.n?pct(on.gain):'—')+stat('Active − inactive',gap(delta))+
+ (Math.min(on.n,off.n)<10?'<small>LIMITED SAMPLE</small>':'')
+ const context=$('market').value+' · '+epoch+' through '+end+' · '+(only?layer:'All sessions')+' · '+key
+ $('context').textContent=context+'. Each window shows the mean return gap and active count. Annual baskets start in 2002.'
+ $('strips').innerHTML=epochs.map(e=>{
+  const a=compare(subset(windowIds(e,end),key,only),key,r)
+  return '<button data-period="'+e+'">'+e+'<b class="'+color(a.gap)+'">'+gap(a.gap)+'</b><span>'+a.on.n+' active</span></button>'
+ }).join('')
+ rankings=Object.keys(data.g).map(k=>rank(group,k,r)).filter(a=>a.on.n&&a.off.n)
+ limit=8;table()
+ const event=compare(marked,key,r)
+ const start=tickers.includes(layer)?(layer==='GOOGL'?'2016':'2007'):layer==='Company filings'?'2007':layer==='Tariff window'?'2025-04':layer==='Local events'?'local file':'2002'
+ $('summary').textContent=layer+' · '+marked.length+' matching sessions · Coverage from '+start+'. Average daily index return by '+key+' status. Each date counts once.'
+ $('cross').innerHTML=card('Event + active',event.on)+card('Event + inactive',event.off)+card('All selected events',stats(marked,r))
+ const stock=data.companies.find(c=>c.ticker===layer)
+ $('stock').textContent=stock?'For context, '+layer+' itself averaged '+pct(+stock.arithmetic_bp/100)+' on all '+stock.n+' filing dates in the full study. The table shows the selected index.':''
+ $('rows').replaceChildren()
+ for(const i of marked.slice().reverse()){
+  const tr=$('rows').insertRow()
+  for(const v of [dates[i],labels(i),flags[key].has(i)?'Active':'Inactive',pct(r[i])])tr.insertCell().textContent=v
+  tr.lastChild.className=color(r[i])
+ }
+ if(!marked.length)$('rows').insertRow().insertCell().textContent='No matching dates. Try a longer period or another overlay.'
+ summary=context+'. Active '+on.n+' sessions, '+rate(on.up)+' up, mean '+pct(on.mean)+'. Inactive '+off.n+' sessions, mean '+pct(off.mean)+'. '+layer+' within window: active '+event.on.n+' mean '+pct(event.on.mean)+', inactive '+event.off.n+' mean '+pct(event.off.mean)+'.'
+ $('brief').textContent=summary
+ $('answer').textContent=''
+ draw()
+}
+function table(){
+ const score=a=>[a.score,a.on.up,a.on.mean,a.on.n][$('sort').selectedIndex]
+ rankings.sort((a,b)=>score(b)-score(a)||Math.abs(b.gap)-Math.abs(a.gap))
+ $('ranks').innerHTML=rankings.slice(0,limit).map(a=>'<tr><td><button>'+a.key+'</button></td><td>'+a.on.n+'</td><td>'+rate(a.on.up)+'</td><td>'+pct(a.on.mean)+'</td><td class="'+color(a.gap)+'">'+gap(a.gap)+'</td><td>'+a.parts.map(v=>'<em title="'+gap(v)+'" class="'+color(v)+'"></em>').join('')+'</td></tr>').join('')||'<tr><td colspan="6">No active/inactive pair. Widen the period.</td></tr>'
+ $('more').hidden=rankings.length<=limit
+}
+const canvas=$('chart'),tip=$('tip')
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=devicePixelRatio,c=canvas.getContext('2d')
+ canvas.width=w*d;canvas.height=h*d;c.scale(d,d);tip.hidden=true
+ if(!ids.length||!w)return
+ let balance=100
+ const values=[0,...ids.map(i=>(balance*=1+r[i]/100)-100)]
+ const lo=Math.min(...values),hi=Math.max(...values),dx=(w-62)/ids.length
+ const x=j=>4+j*dx,y=v=>12+(hi-v)/(hi-lo||1)*(h-57)
+ c.fillStyle='#e8b36024'
+ ids.forEach((i,j)=>{if(flags[key].has(i))c.fillRect(x(j),5,dx,h-43)})
+ c.font='11px Arial';c.fillStyle='#a6afc5';c.strokeStyle='#ffffff19'
+ for(let j=0;j<5;j++){
+  const v=lo+(hi-lo)*j/4
+  c.beginPath();c.moveTo(0,y(v));c.lineTo(w-55,y(v));c.stroke();c.fillText(v.toFixed(hi-lo>50?0:1)+'%',w-51,y(v)+4)
+ }
+ const ticks=Math.min(ids.length,w<480?4:7)
+ for(let j=0;j<ticks;j++){
+  const k=Math.round((ids.length-1)*j/Math.max(1,ticks-1))
+  c.textAlign=j===0?'left':j===ticks-1?'right':'center'
+  c.fillText(dates[ids[k]].slice(ids.length<220?5:0,ids.length<220?10:7),x(k),h-5)
+ }
+ const fade=c.createLinearGradient(0,0,0,h);fade.addColorStop(0,'#5be3bb52');fade.addColorStop(1,'#5be3bb00')
+ c.beginPath();values.forEach((v,j)=>c.lineTo(x(j),y(v)));c.strokeStyle='#66dfbe';c.lineWidth=1.65;c.stroke()
+ c.lineTo(x(ids.length),h-39);c.lineTo(4,h-39);c.fillStyle=fade;c.fill()
+ c.fillStyle='#ba9fff'
+ ids.forEach((i,j)=>{if(isEvent(i)){c.beginPath();c.arc(x(j+1),y(values[j+1]),ids.length>800?2:3.6,0,Math.PI*2);c.fill()}})
+ canvas.onpointermove=canvas.onclick=e=>{
+  const j=Math.min(ids.length-1,Math.max(0,Math.round((e.offsetX-4)/dx)-1)),i=ids[j]
+  tip.hidden=false;tip.style.left=e.offsetX>w/2?'0':'auto';tip.style.right=e.offsetX>w/2?'auto':'0'
+  tip.textContent=dates[i]+'   '+pct(r[i])+'\nPeriod '+pct(values[j+1])+'\n'+key+' · '+(flags[key].has(i)?'Active':'Inactive')+'\n'+labels(i)
+ }
+ canvas.onpointerleave=()=>tip.hidden=true
+}
+function setEpoch(e){epoch=e;render()}
+$('epochs').onclick=e=>{if(e.target.matches('button'))setEpoch(e.target.textContent)}
+$('strips').onclick=e=>{const b=e.target.closest('button');if(b){setEpoch(b.dataset.period);location.hash='home'}}
+$('ranks').onclick=e=>{if(e.target.matches('button')){$('condition').value=e.target.textContent;render();location.hash='home'}}
+$('more').onclick=()=>{limit+=25;table()}
+$('sort').onchange=table
+for(const id of ['market','condition','filter','scope','end'])$(id).onchange=()=>{
+ if(!$('end').value||!$('end').validity.valid)$('end').value='2026-12-18'
+ render()
+}
+$('tariff').onclick=()=>{
+ $('market').selectedIndex=0;$('condition').value='Venus trine Mars';$('end').value='2025-04-11';$('filter').value='Tariff window';$('scope').selectedIndex=0;setEpoch('30D');location.hash='home'
+}
+$('download').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([['date,'+$('market').value+' return pct,'+key+','+layer,...ids.map(i=>[dates[i],r[i],+flags[key].has(i),+isEvent(i)].join(','))].join('\n')],{type:'text/csv'}))
+ a.download='MarketSpace-'+epoch+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('method').onclick=()=>$('guide').showModal()
+$('import').onclick=()=>$('local').showModal()
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ const next=new Map()
+ try{
+  if(f.size>1000000)throw Error('Maximum 1 MB')
+  const lines=(await f.text()).trim().split(/\r?\n/)
+  if(lines.shift()!=='date,event')throw Error('Expected date,event')
+  const known=new Set(dates)
+  for(const row of lines){
+   const [d,v,...rest]=row.split(',')
+   if(!known.has(d)||!v?.trim()||rest.length||v.length>120||next.has(d))throw Error('Invalid or duplicate session: '+row.slice(0,60))
+   next.set(d,v)
+  }
+  if(!next.size)throw Error('No events found')
+  if(!custom.size)add('filter',['Local events'])
+  custom=next;$('filter').value='Local events';$('local').close();$('feedback').textContent='';render()
+ }catch(err){$('feedback').textContent=err.message}
+ e.target.value=''
+}
+function nav(){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===(location.hash||'#home')))}
+window.onhashchange=nav;nav()
+$('loading').hidden=true;$('desk').hidden=false;render()
+new ResizeObserver(draw).observe(canvas)
+if(['#patterns','#events'].includes(location.hash))document.querySelector(location.hash).scrollIntoView()
+setup(()=>summary)

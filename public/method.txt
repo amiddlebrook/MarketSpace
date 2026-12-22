@@ -1,0 +1,124 @@
+MARKET TIMING AND WORLD EVENTS
+Six charts, a seven-page report and the supporting tables
+
+Start with 01_Annual_Rankings.png. Page 7 of the PDF has linked sources.
+The six PNGs include the definitions and comparison tables for each chart.
+
+Study design
+------------
+The earlier 50-year study defined 245 calendar conditions using apparent
+geocentric longitudes at each scheduled New York close. Signs use tropical
+30-degree sectors. Motion uses the sign of longitude speed. Aspects use
+a 3-degree tolerance around 0, 60, 90, 120 or 180 degrees. Lunar phases
+use 45-degree sectors. Eclipses count the first close after global peak.
+
+Rankings use all observations before the test year, starting with the
+close on Dec 17, 1976. The first test year is 2002 and the last ends on
+Dec 18, 2026. Return ranks compounded growth on active days. Accuracy
+ranks positive closes as a share of all active days. Combined takes the
+mean percentile, with the lowest of 245 scoring 0 and the highest 100.
+Ties share average ranks. Higher growth breaks equal scores. A rule is
+active if at least one of its ten selected conditions holds at the ending
+close. Multiple matches count once. The entire close-to-close return is
+used. The test assumes advance knowledge of the astronomical calendar
+and an ability to switch at the prior close. There are no short trades.
+In the main calculation, idle cash earns zero. Costs and bill income
+are addressed separately. This study was designed using the same history
+as the original charts. It is an exploratory historical replay.
+
+Tables and units
+----------------
+Percent fields are percentage points, so 2.5 means 2.5%. One basis point
+(bp) is 0.01 percentage point. All weights are fractions unless marked
+as percents. Blank statistics are undefined, such as a comparison with
+inactive days when the strategy is always invested. A drawdown is the
+largest peak-to-trough loss, including the initial balance as a peak.
+
+tracking.csv covers the full 50 years. Daily correlations and betas use
+zero on inactive days. The market_same_daycount_pct benchmark uses
+the all-market mean log return times the active count. The timing test
+shifts the condition calendar by every possible trading-session offset
+and compares absolute deviations from that market mean.
+
+holdout.csv compares annual rules and additional scenarios over 6,282
+test sessions. Annual growth uses calendar time. In this file, net_5bp
+assumes no cash interest and 0.05% per change of position. Use the separate
+cash_and_costs table for SPY dividends and the cash return. Position
+changes include initial entry and no forced sale at the final date.
+The hindsight row intentionally uses future observations and serves
+only to quantify selection bias. Per day ranks geometric daily return.
+Combined 2+ requires two matches. Combined #1 uses only the highest rank.
+The year-matched comparison multiplies each calendar year's market mean
+log return by the number of active days that year, sums, then converts
+back to percentage growth. This gives the geometric center of an
+equal-exposure comparison. It is not a tradable portfolio.
+
+annual_picks.csv contains the selected names and their training and
+later results. by_year.csv gives each year's result with the starting
+balance reset. daily_flags.csv gives dates for the three macro events
+and the active rules. One indicates a match. Blank geopolitical readings
+are missing. month_end_growth.csv tracks the value of $100 in each rule.
+frozen_top10.csv gives the combined names selected through 2001 only.
+
+sensitivity.csv varies the number of selections, shifts the test one
+day, repeats it on the Nasdaq, and compares periods. Subsets report only
+the dates in the subset. In the 100+ prior days test each condition has
+to meet that sample size before ranking. Fixed lists use December 2001.
+The Nasdaq and the S&P overlap, so the Nasdaq check is not independent.
+
+randomization.csv rotates the return sequence by a random offset within
+each calendar year and reruns the annual selection across 245 conditions.
+There are 4,999 simulations with seed 73819 plus the observed history.
+The comparison is two-sided. Multiplying p by four adjusts for two
+rankings and two outcomes. This does not cover all prior research decisions.
+The null intervals describe simulated statistics. They are not confidence
+intervals for future returns. A calendar rotation assumes different offsets
+are comparable and cannot fully remove seasonality or market regimes.
+
+cash_and_costs.csv uses SPY adjusted closes and the Fama-French daily
+risk-free rate over the common 6,248 sessions through Oct 30, 2026.
+It varies one-way cost from 0 to 10 bp. The passive portfolios use the
+corresponding annual rule's average allocation measured after the fact
+and rebalance daily. One unit of turnover moves the entire portfolio.
+The Sharpe ratio uses daily excess returns, annualized by the square root
+of 252. Taxes, execution delays and individual account limits are excluded.
+
+event_comparison.csv gives active and inactive outcomes around BLS releases,
+scheduled Fed statements, VIX levels and geopolitical news. The prior VIX
+close is a risk indicator. The daily Geopolitical Risk Index is contemporaneous,
+with a trailing 1,825-day 90th percentile defining high readings.
+Dates for each BLS series come from its archive with Dec 10, 2026 added
+from the CPI schedule. Days with more than one release count once in unions.
+tariff_example.csv lists the eight April 2025 sessions in the report.
+
+fed_windows.csv covers scheduled statements, 10 minutes before the release
+through 20 minutes after. A two-year Treasury yield move is measured in that
+same window. The opposite-to-outside-window count compares the direction
+of the full day's change with the day's implied return outside that window.
+fed_regression.csv reports the percent of 30-minute S&P 500 return variation
+associated with each fitted model. The last coefficient is a percentage-point
+change per unit of the last predictor, with HC1 standard errors. Interactions
+are exploratory. These explanatory fits do not measure advance predictive power.
+fed_dates.csv contains the classifications used in these comparisons.
+
+companies.csv uses six selected companies' adjusted stock returns. Item 2.02
+filings on Form 8-K are results-related announcements and can include updates.
+Each one maps to the first scheduled exchange close after SEC acceptance,
+with at most one observation per company per session. Timing may differ from
+the first public release. Pooling weights company-days equally. Alphabet starts
+in 2016, the other names in 2007. company_dates.csv lists the matched dates.
+
+comparators.csv contrasts simple rules. Turn of month uses the final session
+and first three sessions of each month. The moving average and returns use
+prior closes. discrimination.csv reports areas under the ROC curve (AUC) for
+an up day and for a move of at least 1% in either direction. AUC of 0.50
+means no ranking ability. These are scores as defined, never flipped or fitted.
+
+controls.csv estimates each rule separately, controlling for year, month,
+weekday, trailing 20-day volatility, VIX bands, month boundary, previous drop
+of at least 2%, 200-day trend, geopolitical news and scheduled releases.
+The sample excludes four missing geopolitical observations. The controls
+are descriptive. The linear model and active-versus-inactive contrasts use
+Newey-West standard errors with 20 lags. Unadjusted p-values are exploratory.
+sources.csv lists data sources and the URLs accessed. Downloadable data
+series can be revised or roll forward. The tables contain calculated results.

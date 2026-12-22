@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarketSpace · Market Observatory</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap bar">
+<strong><svg width="40" height="40" viewBox="-22 -22 44 44" fill="none" stroke="currentColor"><circle r="14"/><ellipse rx="22" ry="7" transform="rotate(-36)"/><path fill="currentColor" d="M0-18Q1 0 12 0Q1 0 0 18Q-1 0-12 0Q-1 0 0-18"/></svg>MarketSpace</strong>
+<nav><a href="#home">Observatory</a><a href="#patterns">Patterns</a><a href="#events">Event Atlas</a></nav>
+<button class="gold" id="agents">✧ &nbsp; AI Analysts</button></div></header>
+<main class="wrap" id="home">
+<section class="hero"><small>✦ &nbsp; ASTROLOGY &nbsp; / &nbsp; FINANCIAL MARKETS</small>
+<h1>Market <i>Observatory</i></h1>
+<p>Explore 50 years of markets, planetary cycles<br>and world events.</p>
+<button id="method">Study guide &nbsp; ↗</button></section>
+<div id="loading">Opening the research archive…</div>
+<div id="desk" hidden>
+<div class="tools"><select id="market" aria-label="Market"><option>S&P 500 price</option><option>Nasdaq Composite price</option></select>
+<div id="epochs"></div><label>Through <input type="date" id="end" min="1976-12-20" max="2026-12-18" value="2026-12-18"></label></div>
+<div class="grid"><article class="graph"><div class="flex"><h2>Market timeline</h2><button id="download" title="Export visible sessions">↓ &nbsp; CSV</button></div>
+<div id="gain"></div>
+<div class="legend"><span>━ &nbsp;Index</span><span id="label"></span><span>● &nbsp;Events</span></div>
+<div class="plot"><canvas id="chart" aria-label="Index growth with highlighted astrological conditions and event markers"></canvas><output hidden id="tip"></output></div>
+<div class="flex lower"><label>Event overlay &nbsp; <select id="filter"></select></label><a href="#events" id="count"></a></div>
+</article>
+<article class="lens"><h2>Celestial lens</h2>
+<select id="condition" aria-label="Astrological condition"></select>
+<div id="stats"></div><button id="analyze" class="gold">✧ &nbsp; Analyze this pattern</button></article></div>
+<article id="patterns"><small>01 &nbsp; / &nbsp; RECURRENCE</small><div class="flex"><h2>Pattern finder</h2><select id="scope" aria-label="Analysis sample"><option>All sessions</option><option>Overlay events only</option></select></div>
+<p id="context"></p><div id="strips"></div>
+<div class="flex"><h3>Condition rankings</h3><select id="sort" aria-label="Rank by"><option>Consistency</option><option>Up rate</option><option>Mean return</option><option>Exposure</option></select></div>
+<p>Compare active and inactive sessions within the same sample. Each block shows the difference in average daily return for one quarter of the sample, oldest first. Green favors active days, pink favors inactive days. Gray means fewer than three sessions on either side.</p>
+<div class="scroll"><table><thead><tr><th>Condition</th><th>Active</th><th>Up rate</th><th>Mean</th><th>Gap</th><th>Four periods</th></tr></thead><tbody id="ranks"></tbody></table></div>
+<button id="more">Show more</button></article>
+<article id="events"><small>02 &nbsp; / &nbsp; MACRO + MICRO</small><div class="flex"><h2>Event Atlas</h2><button id="tariff">April 2025 tariff replay ↗</button></div><p id="summary"></p>
+<div id="cross"></div><p id="stock"></p>
+<div class="scroll list"><table><thead><tr><th>Session</th><th>Event</th><th>Condition</th><th>Index move</th></tr></thead><tbody id="rows"></tbody></table></div>
+<button id="import">+ Import local events</button></article>
+</div><footer>MarketSpace &nbsp; · &nbsp; Historical research through Dec 18, 2026 &nbsp; · &nbsp; <a href="sources.csv">Sources ↓</a></footer></main>
+<dialog id="guide"><form method="dialog"><button>Close ×</button></form><h2>Study guide</h2>
+<p>Active-day growth compounds matching returns with idle cash at zero. Each point compounds index price returns from the previous close. Dividends, fees and slippage are excluded. Gold bands mark matching sessions at the New York close. Select a day on the chart to inspect it. Change the end date to replay history.</p>
+<p>245 conditions use tropical signs, apparent geocentric motion, 45° lunar sectors and a 3° aspect tolerance. Eclipses map to the first close after peak. The two annual baskets use the S&P 500’s prior years to select ten conditions by up rate or by average percentile of growth and up rate. A single match activates the basket from 2002 onward.</p>
+<p>Macro coverage begins in 2002. High geopolitical risk uses a trailing five-year 90th percentile, with four missing readings. Company results use Item 2.02 filings from 2007, Alphabet from 2016, assigned to the first close after acceptance. The tariff window covers April 2–11, 2025. Multiple events on one day count once.</p>
+<p>Consistency ranks by the number of quarters with the same gap direction, then by absolute gap. The gaps use percentage points (pp). Overlapping windows, clustered sessions and searching many conditions can produce convincing patterns by chance. These comparisons describe history and cannot establish a cause or a trading edge.</p><a href="method.txt">Full study notes ↗</a></dialog>
+<dialog id="ai"><form method="dialog"><button>Close ×</button></form><small>✧ &nbsp; FREE MODELS ONLY</small><h2>AI Analysts</h2><p>Connect your OpenRouter account once per tab. Only the displayed research summary goes to the model when you run an analysis. If a model fails, another free model may receive it.</p>
+<button id="connect">Connect OpenRouter ↗</button> <button id="refresh">Refresh models</button>
+<p id="status" role="status"></p><select id="model" aria-label="Free model"></select>
+<select id="role" aria-label="Analyst"><option>Pattern researcher</option><option>Event analyst</option><option>Statistical reviewer</option></select>
+<p id="brief"></p><button class="gold" id="run">Run analysis</button><p id="answer"></p></dialog>
+<dialog id="local"><form method="dialog"><button>Close ×</button></form><h2>Local event layer</h2><p>Choose a CSV with the header <code>date,event</code> and one session per row, for example <code>2025-04-09,Tariff pause</code>. Use trading dates inside the archive. This replaces the previous local layer in this tab. Imported labels stay on your device.</p><input type="file" accept=".csv" id="file"><p id="feedback"></p></dialog>
+<script type="module" src="app.js"></script></body></html>

@@ -1,0 +1,40 @@
+input,link
+S&P 500 before Dec 19 2016,https://github.com/fja05680/dow-sp500-100-years
+S&P 500 Dec 19 2016 through Dec 17 2026,https://fred.stlouisfed.org/series/SP500
+Closing prices Dec 18 2026,https://apnews.com/article/d4b680a5fa081093dd08a4b022ae55ac
+Nasdaq Composite,https://fred.stlouisfed.org/series/NASDAQCOM
+Swiss Ephemeris,https://www.astro.com/swisseph/swephprg.htm
+New York schedule,https://pypi.org/project/exchange-calendars/
+Tariffs Apr 3,https://apnews.com/article/6f7c844f6fbdff738395b6f3eb795b40
+Tariffs Apr 4,https://apnews.com/article/25df44f3429c8ac0fff50d26c1ead114
+Tariffs Apr 9,https://apnews.com/article/721a3a5971f1b254981d32f4acb9eb17
+msft_sec.json,https://data.sec.gov/submissions/CIK0000789019.json
+aapl_sec.json,https://data.sec.gov/submissions/CIK0000320193.json
+empsit.htm,https://www.bls.gov/bls/news-release/empsit.htm
+usmpd.html,https://www.frbsf.org/research-and-insights/data-and-indicators/us-monetary-policy-event-study-database/
+cpi.htm,https://www.bls.gov/bls/news-release/cpi.htm
+cpi2.htm,https://www.bls.gov/schedule/news_release/cpi.htm
+apple_yahoo.json,https://query1.finance.yahoo.com/v8/finance/chart/AAPL?range=20y&interval=1d
+vixhist.csv,https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv
+MSFT.json,https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=20y&interval=1d
+NVDA.json,https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=20y&interval=1d
+nvda_sec.json,https://data.sec.gov/submissions/CIK0001045810.json
+ibm_sec.json,https://data.sec.gov/submissions/CIK0000051143.json
+USMPD.xlsx,https://www.frbsf.org/wp-content/uploads/USMPD.xlsx?2026-12-18
+amzn_sec.json,https://data.sec.gov/submissions/CIK0001018724.json
+googl_sec.json,https://data.sec.gov/submissions/CIK0001652044.json
+GOOGL.json,https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?range=20y&interval=1d
+AMZN.json,https://query1.finance.yahoo.com/v8/finance/chart/AMZN?range=20y&interval=1d
+IBM.json,https://query1.finance.yahoo.com/v8/finance/chart/IBM?range=20y&interval=1d
+CIK0000320193-submissions-001.json,https://data.sec.gov/submissions/CIK0000320193-submissions-001.json
+CIK0001045810-submissions-001.json,https://data.sec.gov/submissions/CIK0001045810-submissions-001.json
+CIK0000789019-submissions-002.json,https://data.sec.gov/submissions/CIK0000789019-submissions-002.json
+CIK0000789019-submissions-001.json,https://data.sec.gov/submissions/CIK0000789019-submissions-001.json
+CIK0000051143-submissions-002.json,https://data.sec.gov/submissions/CIK0000051143-submissions-002.json
+CIK0000051143-submissions-001.json,https://data.sec.gov/submissions/CIK0000051143-submissions-001.json
+CIK0001018724-submissions-001.json,https://data.sec.gov/submissions/CIK0001018724-submissions-001.json
+CIK0001652044-submissions-001.json,https://data.sec.gov/submissions/CIK0001652044-submissions-001.json
+GPR.xls,https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls
+gpr.htm,https://www.matteoiacoviello.com/gpr.htm
+FF.zip,https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip
+spyfull.json,https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=30y&interval=1d
